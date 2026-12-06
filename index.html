@@ -2,367 +2,621 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>SharkBoard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Sharman's Project</title>
+<meta name="theme-color" content="#0b2a3f">
 <style>
-  :root { 
-    --bg: #000000; --card: #141414; --col-bg: #1e1e1e; --border: #333333;
-    --text: #ffffff; --muted: #888888; --accent: #FFD700; --red: #ff4444; --green: #00cc66;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0; font-family: -apple-system, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 90px; }
-  
-  /* Header & Top Nav */
-  header { padding: 15px; background: var(--card); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 20; }
-  h1 { margin: 0; font-size: 18px; color: var(--accent); letter-spacing: 1px; }
-  
-  .top-nav { display: flex; overflow-x: auto; background: var(--bg); border-bottom: 1px solid var(--border); padding: 10px; gap: 10px; scrollbar-width: none; }
-  .top-nav::-webkit-scrollbar { display: none; }
-  .top-nav button { background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 8px 16px; border-radius: 20px; white-space: nowrap; font-size: 13px; cursor: pointer; }
-  .top-nav button.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: bold; }
-
-  /* Layout */
-  .container { padding: 15px; max-width: 1000px; margin: 0 auto; }
-  .page { display: none; }
-  .page.active { display: block; }
-
-  /* Dashboard Stats */
-  .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 15px; }
-  .stat { background: var(--card); border: 1px solid var(--border); padding: 15px; border-radius: 12px; text-align: center; }
-  .stat .val { font-size: 20px; font-weight: bold; margin: 5px 0; }
-  .stat .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; }
-
-  /* Kanban Board (Trello Style) */
-  .board-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-  .board-header h2 { margin: 0; font-size: 20px; color: var(--accent); }
-  .btn-clear { background: transparent; border: 1px solid var(--red); color: var(--red); padding: 5px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; }
-  
-  .kanban-board { display: flex; overflow-x: auto; gap: 15px; padding-bottom: 20px; scroll-snap-type: x mandatory; }
-  .kanban-board::-webkit-scrollbar { display: none; }
-  .kanban-col { flex: 0 0 280px; background: var(--col-bg); border-radius: 12px; padding: 12px; scroll-snap-align: start; display: flex; flex-direction: column; max-height: 75vh; }
-  .kanban-col h3 { margin: 0 0 12px 0; font-size: 14px; color: var(--muted); text-transform: uppercase; display: flex; justify-content: space-between; }
-  .kanban-col h3 span { background: var(--border); padding: 2px 8px; border-radius: 10px; font-size: 11px; color: var(--text); }
-  
-  .cards-container { overflow-y: auto; flex: 1; padding-right: 5px; }
-  .cards-container::-webkit-scrollbar { width: 4px; }
-  .cards-container::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
-
-  .k-card { background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 8px; margin-bottom: 10px; cursor: pointer; position: relative; }
-  .k-card:hover { border-color: var(--accent); }
-  .k-card.done { opacity: 0.5; }
-  .k-card.done .k-title { text-decoration: line-through; }
-  .k-title { font-weight: 600; margin-bottom: 8px; font-size: 14px; line-height: 1.3; }
-  .k-meta { font-size: 11px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  
-  /* Labels & Badges */
-  .label { padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: bold; text-transform: uppercase; }
-  .label-core { background: #3b82f6; color: white; }
-  .label-elective { background: #8b5cf6; color: white; }
-  .label-psych { background: #ec4899; color: white; }
-  .label-game { background: #10b981; color: white; }
-  .badge { background: var(--border); padding: 2px 6px; border-radius: 4px; font-size: 10px; color: var(--text); }
-  .badge-grade { background: var(--green); color: #000; }
-  .badge-due { background: var(--red); color: white; }
-
-  /* Bottom Nav */
-  nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid var(--border); z-index: 20; }
-  nav button { background: none; border: none; color: var(--muted); font-size: 10px; display: flex; flex-direction: column; align-items: center; cursor: pointer; width: 25%; }
-  nav button.active { color: var(--accent); }
-  nav button span { font-size: 20px; margin-bottom: 4px; }
-
-  /* Modal */
-  .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.9); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
-  .modal-overlay.open { display: flex; }
-  .modal-content { background: var(--card); padding: 20px; border-radius: 12px; width: 100%; max-width: 400px; border: 1px solid var(--accent); max-height: 90vh; overflow-y: auto; }
-  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-  .modal-header h3 { margin: 0; color: var(--accent); }
-  input, select, textarea { width: 100%; padding: 12px; margin: 8px 0; background: #000; border: 1px solid var(--border); color: white; border-radius: 8px; font-size: 14px; }
-  .btn { background: var(--accent); color: #000; border: none; padding: 12px; border-radius: 8px; font-weight: bold; width: 100%; cursor: pointer; margin-top: 10px; }
-  .btn-red { background: var(--red); color: white; }
+:root{--ink:#172b3a;--ink2:#44596b;--ink3:#7a8b99;--line:#dfe6ec;--paper:#fff;--list:#eef2f5;--accent:#0e8a8a;--accent-d:#0a6b6b;--warn:#c77700;--bad:#c23b3b;--good:#1f8a4c;--sh:0 1px 2px rgba(10,30,45,.18)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;color:var(--ink);font-size:14px;line-height:1.4;background:linear-gradient(135deg,#0b2a3f,#1a4a6f);background-attachment:fixed;overflow-x:hidden;padding-bottom:70px}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.top{display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(6,24,38,.55);backdrop-filter:blur(8px);color:#fff;position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px}
+.brand .logo{width:28px;height:28px;border-radius:8px;background:#fff;display:grid;place-items:center;color:#0b2a3f;font-size:16px}
+.spacer{flex:1}
+.tbtn{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:8px;height:34px;min-width:34px;padding:0 10px;display:inline-flex;align-items:center;gap:6px}
+.tbtn:hover{background:rgba(255,255,255,.26)}
+.tabs{display:flex;gap:6px;padding:10px 14px 0;overflow-x:auto;flex:none;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:8px;padding:7px 13px;white-space:nowrap;font-weight:600;font-size:13px;display:inline-flex;gap:6px;align-items:center}
+.tab:hover{background:rgba(255,255,255,.26)}
+.tab.on{background:#fff;color:var(--ink)}
+.tab .n{font-size:11px;background:rgba(0,0,0,.18);border-radius:10px;padding:0 6px;font-weight:700}
+.tab.on .n{background:var(--list);color:var(--ink2)}
+.container{padding:14px;max-width:1100px;margin:0 auto}
+.page{display:none}.page.active{display:block}
+.hello{color:#fff;margin:2px 0 14px}.hello h1{margin:0;font-size:22px}.hello p{margin:3px 0 0;opacity:.85}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.tile{background:var(--paper);border-radius:12px;padding:14px;box-shadow:var(--sh);text-align:left;border:0;display:block;width:100%}
+button.tile:hover{outline:2px solid var(--accent)}
+.tile .k{font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px}
+.tile .v{font-size:22px;font-weight:800;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.tile .s{font-size:12px;color:var(--ink2)}
+.v.bad{color:var(--bad)}.v.good{color:var(--good)}
+.cols{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:768px){.cols{grid-template-columns:1fr 1fr}}
+.sec{background:var(--paper);border-radius:12px;padding:14px;box-shadow:var(--sh);margin-bottom:12px}
+.sec h2{margin:0 0 8px;font-size:15px;display:flex;align-items:center;justify-content:space-between}
+.row-item{display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:8px;border:0;background:none;width:100%;text-align:left;border-bottom:1px solid var(--line)}
+.row-item:last-child{border-bottom:0}.row-item:hover{background:var(--list)}
+.row-item .grow{flex:1;min-width:0}.row-item .grow b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-item .grow small{color:var(--ink3)}
+.empty{color:var(--ink3);padding:14px 4px;text-align:center}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--ink2);background:var(--list);border-radius:6px;padding:2px 7px;font-weight:600}
+.badge.late{background:var(--bad);color:#fff}.badge.soon{background:#fbe4b8;color:#6b4300}.badge.ok{background:#d6f0e0;color:#14673a}
+.badge.overdue{background:var(--bad);color:#fff;font-weight:700}
+.badge.grade{background:var(--good);color:#fff}
+.badge.current{background:#fbe4b8;color:#6b4300}
+.chip{font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px;color:#fff;line-height:16px;background:var(--accent);display:inline-block;margin-right:4px}
+.chip.core{background:#3b6fd1}.chip.elective{background:#7a5cc8}.chip.shift{background:#0e8a8a}.chip.app{background:#c77700}.chip.interview{background:#d1495b}.chip.loan{background:#c23b3b}.chip.family{background:#8a6d9e}.chip.credit{background:#0e8a8a}
+.bar{height:6px;background:var(--list);border-radius:4px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.bar.green i{background:var(--good)}
+.amt{font-size:14px;font-weight:700;margin-top:4px;display:flex;justify-content:space-between;align-items:baseline}
+.amt small{font-weight:500;color:var(--ink3);font-size:11px}
+.fab{position:fixed;right:18px;bottom:80px;height:54px;border-radius:27px;border:0;background:#fff;color:var(--accent-d);box-shadow:0 6px 18px rgba(0,0,0,.35);padding:0 20px 0 16px;font-weight:800;display:flex;align-items:center;gap:8px;z-index:20}
+.fab:hover{background:var(--list)}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(6,24,38,.95);backdrop-filter:blur(8px);display:flex;justify-content:space-around;padding:8px 0 env(safe-area-inset-bottom,8px);z-index:30;border-top:1px solid rgba(255,255,255,.1)}
+.nav-item{background:none;border:0;color:rgba(255,255,255,.6);font-size:10px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 8px}
+.nav-item.on{color:#fff}.nav-item span{font-size:20px}
+.scrim{position:fixed;inset:0;background:rgba(8,20,30,.6);display:flex;align-items:center;justify-content:center;padding:12px;overflow-y:auto;z-index:50}
+.modal{background:#f6f8fa;border-radius:14px;width:100%;max-width:560px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.4);position:relative;max-height:90vh;overflow-y:auto}
+.modal h2{margin:0 0 12px;font-size:18px}
+.modal .x{position:absolute;right:10px;top:10px;background:none;border:0;font-size:20px;color:var(--ink2);cursor:pointer}
+.f{margin:12px 0}.f>label{display:block;font-size:11px;font-weight:700;color:var(--ink2);margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
+.f input,.f select,.f textarea{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff}
+.f input:focus,.f select:focus,.f textarea:focus{outline:0;border-color:var(--accent)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.btn{border:0;border-radius:8px;padding:8px 14px;font-weight:700;background:var(--list);color:var(--ink)}
+.btn:hover{filter:brightness(.95)}
+.btn.p{background:var(--accent);color:#fff}.btn.p:hover{background:var(--accent-d)}
+.btn.d{background:#fbe3e3;color:var(--bad)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.foot{display:flex;gap:8px;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:20px;font-weight:600;z-index:90;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.board{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
+.board::-webkit-scrollbar{height:6px}
+.board::-webkit-scrollbar-thumb{background:rgba(255,255,255,.3);border-radius:3px}
+.col{flex:0 0 260px;background:var(--list);border-radius:12px;padding:10px;scroll-snap-align:start;max-height:70vh;display:flex;flex-direction:column}
+.col h3{margin:0 0 8px;font-size:13px;color:var(--ink2);text-transform:uppercase;letter-spacing:.5px;display:flex;justify-content:space-between;align-items:center}
+.col h3 .cnt{background:var(--paper);padding:2px 8px;border-radius:10px;font-size:11px;color:var(--ink)}
+.cards{overflow-y:auto;flex:1;padding-right:4px}
+.cards::-webkit-scrollbar{width:4px}
+.cards::-webkit-scrollbar-thumb{background:#c0c8d0;border-radius:2px}
+.card{background:var(--paper);border-radius:9px;padding:9px 10px;box-shadow:var(--sh);cursor:pointer;margin-bottom:7px;border:2px solid transparent}
+.card:hover{border-color:rgba(14,138,138,.45)}
+.card.done .ct{color:var(--ink3);text-decoration:line-through}
+.ct{font-weight:600;font-size:13px;line-height:1.3;margin-bottom:4px}
+.cmeta{display:flex;gap:4px;flex-wrap:wrap;align-items:center;font-size:11px;color:var(--ink3)}
+.addbtn{margin-top:8px;border:0;background:none;text-align:left;padding:6px;border-radius:8px;color:var(--ink2);font-weight:600;font-size:12px;width:100%}
+.addbtn:hover{background:rgba(0,0,0,.06)}
+@media(max-width:760px){.cols{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.tile .v{font-size:18px}.col{flex:0 0 82vw}}
 </style>
 </head>
 <body>
-
-<header>
-  <h1>SHARKBOARD</h1>
-  <button onclick="showPage('settings')" style="background:none; border:none; color:white; font-size:20px;">⚙️</button>
-</header>
-
-<!-- Top Navigation for Boards -->
-<div class="top-nav" id="top-nav">
-  <button onclick="showBoard('prio')" id="nav-prio">Priorities</button>
-  <button onclick="showBoard('moving')" id="nav-moving">Moving</button>
-  <button onclick="showBoard('jobs')" id="nav-jobs">Shifts</button>
-  <button onclick="showBoard('bills')" id="nav-bills">Bills</button>
-  <button onclick="showBoard('soest')" id="nav-soest">Studies: Soest</button>
-  <button onclick="showBoard('ouk')" id="nav-ouk">Studies: OUK</button>
-  <button onclick="showBoard('books')" id="nav-books">Books</button>
-  <button onclick="showBoard('fun')" id="nav-fun">Entertainment</button>
+<div class="top">
+  <div class="brand"><div class="logo">🦈</div><span>Sharman's Project</span></div>
+  <div class="spacer"></div>
+  <button class="tbtn" onclick="showSettings()" title="Settings">⚙️</button>
 </div>
-
-<div class="container">
-  <!-- HOME PAGE -->
-  <div id="page-home" class="page active">
-    <div class="stat-grid">
-      <div class="stat"><div class="lbl">Balance</div><div class="val" style="color:var(--green)">€445.91</div></div>
-      <div class="stat"><div class="lbl">Debts</div><div class="val" style="color:var(--red)">€2,857</div></div>
-    </div>
-    <div style="background:var(--card); padding:15px; border-radius:12px; border:1px solid var(--border);">
-      <h3 style="margin-top:0; color:var(--accent)">Welcome Back</h3>
-      <p style="color:var(--muted)">Use the top menu to access your boards. Use the bottom menu for Money and Settings.</p>
-    </div>
-  </div>
-
-  <!-- MONEY PAGE -->
-  <div id="page-money" class="page">
-    <div class="stat-grid">
-      <div class="stat"><div class="lbl">Income</div><div class="val" style="color:var(--green)">€590</div></div>
-      <div class="stat"><div class="lbl">Spent</div><div class="val" style="color:var(--red)">€115</div></div>
-    </div>
-    <div style="background:var(--card); padding:15px; border-radius:12px; border:1px solid var(--border);">
-      <h3 style="margin-top:0; color:var(--accent)">Recent Transactions</h3>
-      <div id="tx-list"></div>
-    </div>
-  </div>
-
-  <!-- SETTINGS PAGE -->
-  <div id="page-settings" class="page">
-    <div style="background:var(--card); padding:15px; border-radius:12px; border:1px solid var(--border);">
-      <h3 style="color:var(--accent)">Settings</h3>
-      <button class="btn" onclick="downloadBackup()">Download Backup</button>
-      <button class="btn btn-red" onclick="if(confirm('Reset all data?')){localStorage.removeItem('sharkboard_v4');location.reload()}">Reset App</button>
-    </div>
-  </div>
-
-  <!-- BOARD PAGE (Dynamic) -->
-  <div id="page-board" class="page">
-    <div class="board-header">
-      <h2 id="board-title">Board Name</h2>
-      <button id="btn-clear-board" class="btn-clear" style="display:none;" onclick="clearCurrentBoard()">🗑️ Clear Board</button>
-    </div>
-    <div class="kanban-board" id="kanban-container">
-      <!-- Columns injected here -->
-    </div>
-  </div>
+<div class="tabs" id="tabs"></div>
+<div class="container" id="app"></div>
+<button class="fab" onclick="openTxModal()">＋ Add money</button>
+<div class="bottom-nav">
+  <button class="nav-item on" onclick="go('home')" id="bn-home"><span>🏠</span>Home</button>
+  <button class="nav-item" onclick="go('money')" id="bn-money"><span>💰</span>Money</button>
+  <button class="nav-item" onclick="go('debts')" id="bn-debts"><span>📉</span>Debts</button>
+  <button class="nav-item" onclick="go('jobs')" id="bn-jobs"><span>💼</span>Shifts</button>
 </div>
-
-<!-- Bottom Navigation -->
-<nav>
-  <button onclick="showPage('home')" id="bnav-home" class="active"><span>🏠</span>Home</button>
-  <button onclick="showPage('money')" id="bnav-money"><span>💰</span>Money</button>
-  <button onclick="openAddModal()" id="bnav-add"><span>➕</span>Add</button>
-  <button onclick="showPage('settings')" id="bnav-settings"><span>⚙️</span>Settings</button>
-</nav>
-
-<!-- Add/Edit Modal -->
-<div id="modal" class="modal-overlay">
-  <div class="modal-content">
-    <div class="modal-header">
-      <h3 id="modal-title">Add Item</h3>
-      <button onclick="closeModal()" style="background:none; border:none; color:white; font-size:20px;">✕</button>
-    </div>
-    <div id="modal-body"></div>
-    <button class="btn" id="modal-save">Save</button>
-    <button class="btn btn-red" id="modal-delete" style="display:none;">Delete</button>
-  </div>
-</div>
+<div id="modal-root"></div>
 
 <script>
-// --- DATA ---
+// ============ FULL REAL DATA ============
 const SEED = {
+  settings: {rate:142.775, opening:0, moveDate:"2026-12-07", workLimit:140, name:"Sharman", payDay:15},
   boards: [
-    { id: 'prio', name: 'Priorities', lists: [{id:'l1', name:'To do'}, {id:'l2', name:'In progress'}, {id:'l3', name:'Done'}] },
-    { id: 'moving', name: 'Moving', lists: [{id:'m1', name:'Documents & admin'}, {id:'m2', name:'Buy for the room'}, {id:'m3', name:'Update my address'}, {id:'m4', name:'Done'}] },
-    { id: 'jobs', name: 'Shifts', lists: [{id:'j1', name:'Interested'}, {id:'j2', name:'Applied'}, {id:'j3', name:'Interview'}, {id:'j4', name:'Shift booked'}, {id:'j5', name:'Shift done'}] },
-    { id: 'bills', name: 'Bills', lists: [{id:'b1', name:'Upcoming'}, {id:'b2', name:'Done'}] },
-    { id: 'soest', name: 'Studies: Soest', lists: [{id:'s1', name:'Semester 1'}, {id:'s2', name:'Semester 2'}, {id:'s3', name:'Semester 3'}, {id:'s4', name:'Semester 4'}, {id:'s5', name:'Semester 5'}, {id:'s6', name:'Semester 6'}, {id:'s7', name:'Semester 7'}] },
-    { id: 'ouk', name: 'Studies: OUK', lists: [{id:'o1', name:'Year 1 Sem 1'}, {id:'o2', name:'Year 1 Sem 2'}, {id:'o3', name:'Year 2 Sem 1'}, {id:'o4', name:'Year 2 Sem 2'}, {id:'o5', name:'Year 3 Sem 1'}, {id:'o6', name:'Year 4 Sem 1'}] },
-    { id: 'books', name: 'Books', lists: [{id:'bk1', name:'To buy'}, {id:'bk2', name:'Reading'}, {id:'bk3', name:'Finished'}] },
-    { id: 'fun', name: 'Entertainment', lists: [{id:'f1', name:'Podcasts'}, {id:'f2', name:'Games'}, {id:'f3', name:'Watch later'}, {id:'f4', name:'Music this week'}, {id:'f5', name:'Movies & series'}] }
+    {id:"prio", name:"Priorities", kind:"task", lists:[{id:"prio_0",name:"To do"},{id:"prio_1",name:"In progress"},{id:"prio_2",name:"Done"}]},
+    {id:"debts", name:"Debts", kind:"debt", lists:[{id:"debts_0",name:"Open"},{id:"debts_1",name:"Cleared"}]},
+    {id:"goals", name:"Savings goals", kind:"goal", lists:[{id:"goals_0",name:"Saving"},{id:"goals_1",name:"Reached"}]},
+    {id:"jobs", name:"Jobs & work", kind:"job", lists:[{id:"jobs_0",name:"Interested"},{id:"jobs_1",name:"Applied"},{id:"jobs_2",name:"Interview"},{id:"jobs_3",name:"Shift booked"},{id:"jobs_4",name:"Shift done"},{id:"jobs_5",name:"Closed"}]},
+    {id:"bills", name:"Bills & dates", kind:"bill", lists:[{id:"bills_0",name:"Upcoming"},{id:"bills_1",name:"Done"}]},
+    {id:"move", name:"Moving", kind:"task", lists:[{id:"move_0",name:"Documents & admin"},{id:"move_1",name:"Buy for the room"},{id:"move_2",name:"Update my address"},{id:"move_3",name:"Done"}]},
+    {id:"soest", name:"Studies: Soest", kind:"course", lists:[{id:"soest_0",name:"Semester 1"},{id:"soest_1",name:"Semester 2"},{id:"soest_2",name:"Semester 3"},{id:"soest_3",name:"Semester 4"},{id:"soest_4",name:"Semester 5"},{id:"soest_5",name:"Semester 6"},{id:"soest_6",name:"Semester 7"}]},
+    {id:"ouk", name:"Studies: OUK", kind:"course", lists:[{id:"ouk_0",name:"Yr1 Sem1"},{id:"ouk_1",name:"Yr1 Sem2"},{id:"ouk_2",name:"Yr2 Sem1"},{id:"ouk_3",name:"Yr2 Sem2"},{id:"ouk_4",name:"Yr3 Sem1"},{id:"ouk_5",name:"Yr3 Sem2"},{id:"ouk_6",name:"Yr3 Sem3"},{id:"ouk_7",name:"Yr4 Sem1"},{id:"ouk_8",name:"Yr4 Sem2"}]},
+    {id:"books", name:"Books", kind:"book", lists:[{id:"books_0",name:"To buy"},{id:"books_1",name:"Reading"},{id:"books_2",name:"Finished"}]},
+    {id:"fun", name:"Entertainment", kind:"fun", lists:[{id:"fun_0",name:"Podcasts"},{id:"fun_1",name:"Games"},{id:"fun_2",name:"Watch & listen later"},{id:"fun_3",name:"Music this week"},{id:"fun_4",name:"Movies & series"}]}
   ],
   cards: [
-    // Moving
-    { id: '1', b: 'moving', l: 'm1', t: 'Wohnungsgeberbestätigung', done: false, f: { label: 'Document' } },
-    { id: '2', b: 'moving', l: 'm2', t: 'Duvet and pillow', done: false, f: { label: 'Bedroom' } },
-    { id: '3', b: 'moving', l: 'm3', t: 'N26', done: false, f: { label: 'Address' } },
-    // Soest
-    { id: '4', b: 'soest', l: 's1', t: 'International English Communication', done: false, f: { label: 'Core', status: 'Current' } },
-    { id: '5', b: 'soest', l: 's1', t: 'Business Administration I', done: false, f: { label: 'Core', status: 'Current' } },
-    { id: '6', b: 'soest', l: 's4', t: 'BA Elective', done: false, f: { label: 'Elective' } },
-    // OUK
-    { id: '7', b: 'ouk', l: 'o1', t: 'CSC 101 Introduction to Computing', done: true, f: { label: 'Core', grade: 'D' } },
-    { id: '8', b: 'ouk', l: 'o1', t: 'MAT 101 Foundations of Mathematics', done: true, f: { label: 'Core', grade: 'B' } },
-    { id: '9', b: 'ouk', l: 'o3', t: 'CSC 201 Computer Forensics', done: false, f: { label: 'Core' } },
-    // Books
-    { id: '10', b: 'books', l: 'bk2', t: 'Grit', done: false, f: { label: 'Psychology' } },
-    // Fun
-    { id: '11', b: 'fun', l: 'f2', t: 'PUBG', done: false, f: { label: 'Game', time: '0 min' } },
-    { id: '12', b: 'fun', l: 'f4', t: 'Dopamine Chamber', done: true, f: { label: 'Album', artist: 'Fontaines D.C' } },
-    { id: '13', b: 'fun', l: 'f5', t: 'Mr Robot', done: false, f: { label: 'Series', status: 'Watching' } }
+    // PRIORITIES
+    {id:"c1",b:"prio",l:"prio_1",t:"Secure suitable housing before the end of November 2026",due:"2026-12-05",labels:["Housing"],cl:[],done:false,f:{}},
+    {id:"c2",b:"prio",l:"prio_1",t:"Follow up on WG-Gesucht messages and housing applications",labels:["Housing"],cl:[],done:false,f:{}},
+    {id:"c3",b:"prio",l:"prio_1",t:"Coordinate housing locations with Amazon jobs and university commuting",labels:["Housing"],cl:[],done:false,f:{}},
+    {id:"c4",b:"prio",l:"prio_0",t:"Prepare for relocation from Brühl",labels:["Housing"],cl:[],done:false,f:{}},
+    {id:"c5",b:"prio",l:"prio_2",t:"Receive and set up the Motorola Edge 70 Fusion",labels:["Technology"],cl:[],done:true,f:{}},
+    {id:"c6",b:"prio",l:"prio_2",t:"Complete the Android-to-Android transfer",labels:["Technology"],cl:[],done:true,f:{}},
+    {id:"c7",b:"prio",l:"prio_0",t:"Write to Safaricom's team about the Kenyan eSIM (after moving out)",labels:["Technology"],cl:[],done:false,f:{}},
+    {id:"c8",b:"prio",l:"prio_1",t:"Follow up: Amazon Paderborn (call to enquire)",labels:["Career"],cl:[],done:false,f:{}},
+    {id:"c9",b:"prio",l:"prio_1",t:"Waiting to hear back from DHL",labels:["Career"],cl:[],done:false,f:{}},
+    {id:"c193",b:"prio",l:"prio_2",t:"Visit the house in Meden for a viewing",due:"2026-11-28",labels:["Housing"],cl:[],done:true,f:{}},
+    {id:"c194",b:"prio",l:"prio_0",t:"Return the book to the library",due:"2026-12-11",labels:["Errands"],cl:[],done:false,f:{}},
+    {id:"c1237u8a",b:"prio",l:"prio_0",t:"Take photos of last page of each chapter of Laudon's book and print",due:"2026-12-05",labels:["Studies"],cl:[],done:false,f:{}},
+    // DEBTS
+    {id:"c10",b:"debts",l:"debts_0",t:"Shilla",labels:["Other loan"],cl:[],done:false,f:{amount:35000,cur:"KES",extra:0,pays:[]}},
+    {id:"c11",b:"debts",l:"debts_0",t:"Edu",labels:["Other loan"],cl:[],done:false,f:{amount:45500,cur:"KES",extra:0,pays:[]}},
+    {id:"c12",b:"debts",l:"debts_0",t:"Chapeo",labels:["Other loan"],cl:[],done:false,f:{amount:24680,cur:"KES",extra:0,pays:[]}},
+    {id:"c13",b:"debts",l:"debts_0",t:"Veev",labels:["Other loan"],cl:[],done:false,f:{amount:2000,cur:"KES",extra:0,pays:[]}},
+    {id:"c14",b:"debts",l:"debts_0",t:"Hustler",labels:["Other loan"],cl:[],done:false,f:{amount:872,cur:"KES",extra:0,pays:[]}},
+    {id:"c15",b:"debts",l:"debts_0",t:"Tala",labels:["Other loan"],cl:[],done:false,f:{amount:1478,cur:"KES",extra:0,pays:[]}},
+    {id:"c16",b:"debts",l:"debts_0",t:"I&M",d:"Balance before the KSh 734 payment. It is now 11,900.",labels:["Other loan"],cl:[],done:false,f:{amount:12634,cur:"KES",extra:0,pays:[{date:"2026-10-31",amt:734}]}},
+    {id:"c17",b:"debts",l:"debts_0",t:"Sister",labels:["Family loan"],cl:[],done:false,f:{amount:2095,cur:"EUR",extra:0,pays:[]}},
+    {id:"c18",b:"debts",l:"debts_0",t:"Edna (sister)",labels:["Family loan"],cl:[],done:false,f:{amount:4000,cur:"KES",extra:0,pays:[]}},
+    {id:"c19",b:"debts",l:"debts_0",t:"Sister (health insurance)",d:"Health insurance paid by your sister (289.94 + 14.50)",labels:["Family loan"],cl:[],done:false,f:{amount:304.44,cur:"EUR",extra:0,pays:[]}},
+    {id:"c20",b:"debts",l:"debts_0",t:"Klarna (phone)",d:"Phone 299.99 plus 6.99 extension",due:"2027-01-05",labels:["Credit / BNPL"],cl:[],done:false,f:{amount:306.98,cur:"EUR",extra:0,pays:[]}},
+    {id:"c21",b:"debts",l:"debts_1",t:"Klarna (phone cover)",due:"2026-12-05",labels:["Credit / BNPL"],cl:[],done:true,f:{amount:10.95,cur:"EUR",extra:0,pays:[{date:"2026-11-10",amt:10.95}]}},
+    {id:"c22",b:"debts",l:"debts_0",t:"Sister (move money)",labels:["Family loan"],cl:[],done:false,f:{amount:450,cur:"EUR",extra:0,pays:[]}},
+    // GOALS
+    {id:"c23",b:"goals",l:"goals_0",t:"Phone",d:"Bought: Motorola Edge 70 Fusion, 299.99 EUR",labels:["High"],cl:[],done:false,f:{target:300,saved:0}},
+    {id:"c24",b:"goals",l:"goals_0",t:"Move fund",d:"Account: N26 Space",due:"2026-12-05",labels:["High"],cl:[],done:false,f:{target:1000,saved:400}},
+    {id:"c25",b:"goals",l:"goals_0",t:"Südwestfalen semester fee (January)",d:"Account: Targobank. Winter 2026/27 was 339.80 EUR.",due:"2027-01-31",labels:["High"],cl:[],done:false,f:{target:340,saved:0}},
+    {id:"c26",b:"goals",l:"goals_0",t:"OUK year 2 fees (one semester)",d:"Account: Wise. KSh 7,900 to register, each semester is KSh 39,500.",due:"2027-01-01",labels:["Medium"],cl:[],done:false,f:{target:273,saved:0}},
+    {id:"c27",b:"goals",l:"goals_0",t:"Emergency savings",d:"Account: Targobank",labels:["High"],cl:[],done:false,f:{target:200,saved:0}},
+    {id:"c28",b:"goals",l:"goals_0",t:"Education expenses",d:"Account: N26",labels:["Medium"],cl:[],done:false,f:{target:150,saved:0}},
+    // JOBS
+    {id:"c29",b:"jobs",l:"jobs_4",t:"GLS Bornheim",d:"First shift 10:15-15:00. About 10 EUR taken for vest and hat. Paid to N26.",due:"2026-10-26",labels:["Shift"],cl:[],done:true,f:{jtype:"Shift",wage:15.33,hours:4.75,paid:1,acct:"N26"}},
+    {id:"c30",b:"jobs",l:"jobs_4",t:"GLS Bornheim",d:"10:00 to 15:00. Paid to N26.",due:"2026-11-02",labels:["Shift"],cl:[],done:true,f:{jtype:"Shift",wage:15.33,hours:5,paid:0}},
+    {id:"c31",b:"jobs",l:"jobs_4",t:"GLS Bornheim",d:"10:00 to 15:00. Paid to N26.",due:"2026-11-03",labels:["Shift"],cl:[],done:true,f:{jtype:"Shift",wage:15.33,hours:5,paid:0}},
+    {id:"c32",b:"jobs",l:"jobs_4",t:"GLS Bornheim",d:"10:00 to 15:00. Paid to N26.",due:"2026-11-05",labels:["Shift"],cl:[],done:true,f:{jtype:"Shift",wage:15.33,hours:5,paid:0}},
+    {id:"c33",b:"jobs",l:"jobs_4",t:"GLS Bornheim",d:"10:00 to 15:00. Paid to N26.",due:"2026-11-06",labels:["Shift"],cl:[],done:true,f:{jtype:"Shift",wage:15.33,hours:5,paid:0}},
+    {id:"c37",b:"jobs",l:"jobs_4",t:"GLS Bornheim",d:"10:00 to 15:00. Paid to N26.",due:"2026-11-13",labels:["Shift"],cl:[],done:true,f:{jtype:"Shift",wage:15.33,hours:5,paid:0}},
+    {id:"c195",b:"jobs",l:"jobs_4",t:"G3 (Spring Valley)",d:"Started late: 11:30 to 19:30 (8 h). Planned start was 11:00.",due:"2026-11-24",labels:["Shift"],cl:[],done:true,f:{jtype:"Shift",wage:15.5,hours:8,paid:0}},
+    {id:"c196",b:"jobs",l:"jobs_4",t:"G3 (Spring Valley)",d:"11:00 to 19:30 (8.5 h).",due:"2026-11-27",labels:["Shift"],cl:[],done:true,f:{jtype:"Shift",wage:15.5,hours:8.5,paid:0}},
+    {id:"c1210ezi",b:"jobs",l:"jobs_4",t:"Spring Valley",due:"2026-11-30",labels:["Shift"],cl:[],done:true,f:{jtype:"Shift",wage:15.5,hours:8,paid:0}},
+    {id:"c1209pj4",b:"jobs",l:"jobs_4",t:"Spring Valley",due:"2026-12-03",labels:["Shift"],cl:[],done:true,f:{jtype:"Shift",wage:15.7,hours:8,paid:0}},
+    {id:"c34",b:"jobs",l:"jobs_5",t:"Amazon (Troisdorf)",d:"Appointment cancelled.",labels:["Interview"],cl:[],done:true,f:{jtype:"Interview / Appointment",wage:16.48,hours:0,paid:0}},
+    {id:"c35",b:"jobs",l:"jobs_4",t:"DHL (Euskirchen)",d:"Appointment done. Waiting to hear back.",due:"2026-10-30",labels:["Interview"],cl:[],done:true,f:{jtype:"Interview / Appointment",wage:17.2,hours:0,paid:0}},
+    {id:"c36",b:"jobs",l:"jobs_0",t:"DHL (Euskirchen)",d:"Warehouse shift 17:00-21:00. Not confirmed yet.",labels:["Shift"],cl:[],done:false,f:{jtype:"Shift",wage:17.2,hours:4,paid:0}},
+    {id:"c38",b:"jobs",l:"jobs_1",t:"Netto Marken-Discount (Hamm)",d:"Part-time 20h/week. Application sent.",labels:["Application"],cl:[],done:false,f:{jtype:"Application",wage:0,hours:0,paid:0}},
+    {id:"c39",b:"jobs",l:"jobs_1",t:"Amazon (Paderborn)",d:"Warehouse. You will call to enquire.",labels:["Application"],cl:[],done:false,f:{jtype:"Application",wage:0,hours:0,paid:0}},
+    // BILLS
+    {id:"c40",b:"bills",l:"bills_0",t:"OUK semester starts: registration fee",due:"2027-01-01",labels:["Bill"],cl:[],done:false,f:{amount:7900,cur:"KES"}},
+    {id:"c41",b:"bills",l:"bills_0",t:"Target date to move out of Brühl",due:"2026-12-05",labels:["Reminder"],cl:[],done:false,f:{amount:0,cur:"EUR"}},
+    {id:"c42",b:"bills",l:"bills_0",t:"Visa valid until",due:"2027-09-13",labels:["Document deadline"],cl:[],done:false,f:{amount:0,cur:"EUR"}},
+    {id:"c43",b:"bills",l:"bills_1",t:"Klarna: phone cover due",due:"2026-12-05",labels:["Bill"],cl:[],done:true,f:{amount:10.95,cur:"EUR"}},
+    {id:"c44",b:"bills",l:"bills_0",t:"jobvalley payday",due:"2026-12-15",labels:["Reminder"],cl:[],done:false,f:{amount:0,cur:"EUR"}},
+    {id:"c45",b:"bills",l:"bills_0",t:"Klarna: phone due",due:"2027-01-05",labels:["Bill"],cl:[],done:false,f:{amount:306.98,cur:"EUR"}},
+    {id:"c46",b:"bills",l:"bills_0",t:"Foreigners' office: residence permit documents",d:"No date yet.",labels:["Document deadline"],cl:[],done:false,f:{}},
+    {id:"c47",b:"bills",l:"bills_0",t:"Move into the Hamm room",d:"Rent 300 EUR first month, deposit 150 EUR.",due:"2026-12-05",labels:["Housing"],cl:[],done:false,f:{}},
+    // MOVING
+    {id:"c48",b:"move",l:"move_0",t:"Wohnungsgeberbestätigung (from the landlord)",d:"Needed for: Anmeldung at the new address",labels:["Document"],cl:[],done:false,f:{}},
+    {id:"c49",b:"move",l:"move_0",t:"Rental contract",d:"Needed for: Deposit and Anmeldung",labels:["Document"],cl:[],done:false,f:{}},
+    {id:"c50",b:"move",l:"move_0",t:"Anmeldung at the new town hall",d:"Within 14 days of moving in",labels:["Document"],cl:[],done:false,f:{}},
+    {id:"c51",b:"move",l:"move_0",t:"Tell the foreigners' office about the move",labels:["Document"],cl:[],done:false,f:{}},
+    {id:"c52",b:"move",l:"move_0",t:"Update address with university and employers",labels:["Document"],cl:[],done:false,f:{}},
+    {id:"c53",b:"move",l:"move_0",t:"Update address with banks (N26, Wise, Targobank)",labels:["Document"],cl:[],done:false,f:{}},
+    {id:"c54",b:"move",l:"move_1",t:"Duvet and pillow",labels:["Bedroom"],cl:[],done:false,f:{}},
+    {id:"c55",b:"move",l:"move_1",t:"Bed sheets and covers",labels:["Bedroom"],cl:[],done:false,f:{}},
+    {id:"c56",b:"move",l:"move_1",t:"Towels",labels:["Bathroom"],cl:[],done:false,f:{}},
+    {id:"c57",b:"move",l:"move_1",t:"Toiletries",labels:["Bathroom"],cl:[],done:false,f:{}},
+    {id:"c58",b:"move",l:"move_1",t:"Slippers",labels:["Bathroom"],cl:[],done:false,f:{}},
+    {id:"c59",b:"move",l:"move_1",t:"Plates, bowls, cups and cutlery",labels:["Kitchen"],cl:[],done:false,f:{}},
+    {id:"c60",b:"move",l:"move_1",t:"Pot and frying pan",labels:["Kitchen"],cl:[],done:false,f:{}},
+    {id:"c61",b:"move",l:"move_1",t:"Kettle or toaster",labels:["Kitchen"],cl:[],done:false,f:{}},
+    {id:"c62",b:"move",l:"move_1",t:"Food storage boxes",labels:["Kitchen"],cl:[],done:false,f:{}},
+    {id:"c63",b:"move",l:"move_1",t:"Cleaning supplies",labels:["Cleaning"],cl:[],done:false,f:{}},
+    {id:"c64",b:"move",l:"move_1",t:"Laundry basket and detergent",labels:["Cleaning"],cl:[],done:false,f:{}},
+    {id:"c65",b:"move",l:"move_1",t:"Clothes hangers",labels:["Bedroom"],cl:[],done:false,f:{}},
+    {id:"c66",b:"move",l:"move_1",t:"Desk lamp",labels:["Study"],cl:[],done:false,f:{}},
+    {id:"c67",b:"move",l:"move_1",t:"Extension cord and plug adapter",labels:["Electronics"],cl:[],done:false,f:{}},
+    {id:"c68",b:"move",l:"move_1",t:"Power bank",labels:["Electronics"],cl:[],done:false,f:{}},
+    {id:"c69",b:"move",l:"move_1",t:"Winter jacket, gloves and scarf",labels:["Clothing"],cl:[],done:false,f:{}},
+    {id:"c70",b:"move",l:"move_1",t:"Umbrella",labels:["Clothing"],cl:[],done:false,f:{}},
+    {id:"c71",b:"move",l:"move_1",t:"Backpack for the commute",labels:["Study"],cl:[],done:false,f:{}},
+    {id:"c72",b:"move",l:"move_1",t:"Folder for documents",labels:["Documents"],cl:[],done:false,f:{}},
+    {id:"c73",b:"move",l:"move_1",t:"Alarm clock",labels:["Bedroom"],cl:[],done:false,f:{}},
+    {id:"c74",b:"move",l:"move_2",t:"N26",labels:["Address"],cl:[],done:false,f:{}},
+    {id:"c75",b:"move",l:"move_2",t:"ING",labels:["Address"],cl:[],done:false,f:{}},
+    {id:"c76",b:"move",l:"move_2",t:"Targobank",labels:["Address"],cl:[],done:false,f:{}},
+    {id:"c77",b:"move",l:"move_2",t:"Wise",labels:["Address"],cl:[],done:false,f:{}},
+    {id:"c78",b:"move",l:"move_2",t:"ALDI TALK",labels:["Address"],cl:[],done:false,f:{}},
+    {id:"c79",b:"move",l:"move_2",t:"Manchester City account",labels:["Address"],cl:[],done:false,f:{}},
+    {id:"c80",b:"move",l:"move_2",t:"MediaMarkt",labels:["Address"],cl:[],done:false,f:{}},
+    {id:"c81",b:"move",l:"move_2",t:"Klarna",labels:["Address"],cl:[],done:false,f:{}},
+    // SOEST (40 courses)
+    {id:"c82",b:"soest",l:"soest_0",t:"International English Communication and Self-Management",labels:["Core"],cl:[],done:false,f:{status:"Current"}},
+    {id:"c83",b:"soest",l:"soest_0",t:"Business Administration I",labels:["Core"],cl:[],done:false,f:{status:"Current"}},
+    {id:"c84",b:"soest",l:"soest_0",t:"Financial Accounting",labels:["Core"],cl:[],done:false,f:{status:"Current"}},
+    {id:"c85",b:"soest",l:"soest_0",t:"Business Mathematics",labels:["Core"],cl:[],done:false,f:{status:"Current"}},
+    {id:"c86",b:"soest",l:"soest_0",t:"Management Information Systems",labels:["Core"],cl:[],done:false,f:{status:"Current"}},
+    {id:"c87",b:"soest",l:"soest_0",t:"IT-Introduction",labels:["Core"],cl:[],done:false,f:{status:"Current"}},
+    {id:"c88",b:"soest",l:"soest_1",t:"Communication in Global Business",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c89",b:"soest",l:"soest_1",t:"Business Administration II",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c90",b:"soest",l:"soest_1",t:"Cost Accounting",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c91",b:"soest",l:"soest_1",t:"Microeconomics",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c92",b:"soest",l:"soest_1",t:"Problem Solving Using Spreadsheet Software",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c93",b:"soest",l:"soest_1",t:"Data Management",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c94",b:"soest",l:"soest_2",t:"Competence in Business Activities",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c95",b:"soest",l:"soest_2",t:"Corporate Finance",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c96",b:"soest",l:"soest_2",t:"Business-to-Consumer Marketing",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c97",b:"soest",l:"soest_2",t:"Macroeconomics",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c98",b:"soest",l:"soest_2",t:"Entrepreneurship and Innovation",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c99",b:"soest",l:"soest_2",t:"Enterprise Resource Planning I",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c100",b:"soest",l:"soest_3",t:"English for Academic Purposes",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c101",b:"soest",l:"soest_3",t:"Business-to-Business Marketing",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c102",b:"soest",l:"soest_3",t:"Logistics",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c103",b:"soest",l:"soest_3",t:"Business Law",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c104",b:"soest",l:"soest_3",t:"E-Business / Web Development",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c105",b:"soest",l:"soest_3",t:"Enterprise Resource Planning II",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c106",b:"soest",l:"soest_4",t:"Advanced English Language and Academic Competence",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c107",b:"soest",l:"soest_4",t:"Controlling & Auditing",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c108",b:"soest",l:"soest_4",t:"International Management",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c109",b:"soest",l:"soest_4",t:"BA Elective",labels:["Elective"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c110",b:"soest",l:"soest_4",t:"BA Elective",labels:["Elective"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c111",b:"soest",l:"soest_4",t:"IT Elective",labels:["Elective"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c112",b:"soest",l:"soest_5",t:"Advanced Competence in Academic Writing and Presenting",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c113",b:"soest",l:"soest_5",t:"BA Elective",labels:["Elective"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c114",b:"soest",l:"soest_5",t:"BA Elective",labels:["Elective"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c115",b:"soest",l:"soest_5",t:"BA Elective",labels:["Elective"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c116",b:"soest",l:"soest_5",t:"IT Elective",labels:["Elective"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c117",b:"soest",l:"soest_5",t:"IT Elective",labels:["Elective"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c118",b:"soest",l:"soest_6",t:"BA Elective",labels:["Elective"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c119",b:"soest",l:"soest_6",t:"BA / IT Elective",labels:["Elective"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c120",b:"soest",l:"soest_6",t:"BA / IT Elective",labels:["Elective"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c121",b:"soest",l:"soest_6",t:"Final Thesis + Colloquium",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    // OUK (41 units)
+    {id:"c122",b:"ouk",l:"ouk_0",t:"CSC 101 Introduction to Computing",labels:["Core"],cl:[],done:true,f:{status:"Passed",grade:"D"}},
+    {id:"c123",b:"ouk",l:"ouk_0",t:"CSF 101 Digital Markets Infrastructure",labels:["Core"],cl:[],done:true,f:{status:"Passed",grade:"C"}},
+    {id:"c124",b:"ouk",l:"ouk_0",t:"CSF 123 Physics for Computing",labels:["Core"],cl:[],done:true,f:{status:"Passed",grade:"C"}},
+    {id:"c125",b:"ouk",l:"ouk_0",t:"MAT 101 Foundations of Mathematics",labels:["Core"],cl:[],done:true,f:{status:"Passed",grade:"B"}},
+    {id:"c126",b:"ouk",l:"ouk_0",t:"BEB 105 IT Entrepreneurship",labels:["Core"],cl:[],done:true,f:{status:"Passed",grade:"B"}},
+    {id:"c127",b:"ouk",l:"ouk_1",t:"CSC 102 Structured Programming",labels:["Core"],cl:[],done:true,f:{status:"Passed",grade:"A"}},
+    {id:"c128",b:"ouk",l:"ouk_1",t:"CSC 104 Data Structures and Algorithms",labels:["Core"],cl:[],done:true,f:{status:"Passed",grade:"A"}},
+    {id:"c129",b:"ouk",l:"ouk_1",t:"CSC 108 Computer Networks",labels:["Core"],cl:[],done:true,f:{status:"Passed",grade:"C"}},
+    {id:"c130",b:"ouk",l:"ouk_1",t:"MAT 102 Differential and Integral Calculus",labels:["Core"],cl:[],done:true,f:{status:"Passed",grade:"A"}},
+    {id:"c131",b:"ouk",l:"ouk_1",t:"MAT 106 Discrete Mathematics",labels:["Core"],cl:[],done:true,f:{status:"Passed",grade:"B"}},
+    {id:"c132",b:"ouk",l:"ouk_2",t:"CSC 201 Computer Forensics Investigations",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c133",b:"ouk",l:"ouk_2",t:"CSC 209 Database Systems",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c134",b:"ouk",l:"ouk_2",t:"CSC 211 Operating Systems",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c135",b:"ouk",l:"ouk_2",t:"CSF 226 Applied Project",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c136",b:"ouk",l:"ouk_2",t:"SST 201 Probability and Statistics",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c137",b:"ouk",l:"ouk_3",t:"CSC 202 Software Engineering",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c138",b:"ouk",l:"ouk_3",t:"CSC 203 Web and Service Programming",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c139",b:"ouk",l:"ouk_3",t:"CSF 202 Digital Forensic Tools and Technologies",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c140",b:"ouk",l:"ouk_3",t:"CSF 204 Human Computer Interaction",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c141",b:"ouk",l:"ouk_3",t:"DSC 202 Machine Learning",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c142",b:"ouk",l:"ouk_4",t:"CSF 301 Computer Network Security",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c143",b:"ouk",l:"ouk_4",t:"CSF 303 Penetration Testing and Ethical Hacking",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c144",b:"ouk",l:"ouk_4",t:"CSF 307 Cryptography",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c145",b:"ouk",l:"ouk_4",t:"CSF 309/CSF 103 IoT and Security",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c146",b:"ouk",l:"ouk_4",t:"UCU 311 Introduction to Philosophy and Critical Thinking",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c147",b:"ouk",l:"ouk_5",t:"CSC 308 Distributed Systems",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c148",b:"ouk",l:"ouk_5",t:"CSF 302 Advanced Computer Forensics",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c149",b:"ouk",l:"ouk_5",t:"CSF 304 Malware Detection and Analysis",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c150",b:"ouk",l:"ouk_5",t:"CSF 306 Information Security Management",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c151",b:"ouk",l:"ouk_5",t:"CSF 308 Web Security and Privacy",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c152",b:"ouk",l:"ouk_6",t:"CSF 327 Industrial Attachment",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c153",b:"ouk",l:"ouk_7",t:"CSF 400 Final Year Project",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c154",b:"ouk",l:"ouk_7",t:"CSF 411 Information Systems Control and Audit",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c155",b:"ouk",l:"ouk_7",t:"CSF 412 Secure Software Development",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c156",b:"ouk",l:"ouk_7",t:"CSF 414 Embedded Systems and Mobile OS Programming",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c157",b:"ouk",l:"ouk_7",t:"CSF 416 Cyber Security Law, Ethics and Policies",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c158",b:"ouk",l:"ouk_8",t:"CSF 420 Database and Data Security",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c159",b:"ouk",l:"ouk_8",t:"CSF 421 Security Analytics and Visualization",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c160",b:"ouk",l:"ouk_8",t:"CSF 422 Advanced Information Security Management",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c161",b:"ouk",l:"ouk_8",t:"CSF 424 Emerging Cybersecurity Technologies and Digital Forensic Boot Camps",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    {id:"c162",b:"ouk",l:"ouk_8",t:"CSF 428 Network Design, Implementation and Management",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
+    // BOOKS
+    {id:"c163",b:"books",l:"books_1",t:"Grit",labels:["Psychology"],cl:[],done:false,f:{author:"Angela Duckworth"}},
+    {id:"c122862d",b:"books",l:"books_0",t:"German Dictionary",labels:[],cl:[],done:false,f:{}},
+    // ENTERTAINMENT
+    {id:"c1202ntf",b:"fun",l:"fun_0",t:"The mics are open",labels:["Podcast"],cl:[],done:false,f:{budget:3,sessions:[{date:"2026-11-25",min:100}]}},
+    {id:"c1203ink",b:"fun",l:"fun_0",t:"Mic Cheque",labels:["Podcast"],cl:[],done:false,f:{budget:3,sessions:[{date:"2026-11-29",min:120},{date:"2026-12-02",min:155}]}},
+    {id:"c197",b:"fun",l:"fun_1",t:"PUBG",labels:["Game"],cl:[],done:false,f:{budget:0,sessions:[]}},
+    {id:"c198",b:"fun",l:"fun_1",t:"Chess",labels:["Game"],cl:[],done:false,f:{budget:5,sessions:[{date:"2026-11-25",min:36},{date:"2026-11-29",min:10}]}},
+    {id:"c199",b:"fun",l:"fun_1",t:"Top Eleven",labels:["Game"],cl:[],done:false,f:{budget:2,sessions:[{date:"2026-11-25",min:30}]}},
+    {id:"c1213xcc",b:"fun",l:"fun_2",t:"Habeus Corpus",labels:["Watch later"],cl:[],done:false,f:{}},
+    {id:"c12234tv",b:"fun",l:"fun_3",t:"Dopamine Chamber - Fontaines D.C",labels:["Album"],cl:[],done:true,f:{ftype:"Album",artist:"Fontaines D.C"}},
+    {id:"c1224b0o",b:"fun",l:"fun_3",t:"2Baba - Oldest Young Man",labels:["Album"],cl:[],done:true,f:{ftype:"Album",artist:"2Baba"}},
+    {id:"c1225gn1",b:"fun",l:"fun_3",t:"Tinashe - Popstar",labels:["Album"],cl:[],done:true,f:{ftype:"Album",artist:"Tinashe"}},
+    {id:"c1226lvg",b:"fun",l:"fun_3",t:"Wiz Khalifa - Cool",labels:["Album"],cl:[],done:true,f:{ftype:"Album",artist:"Wiz Khalifa"}},
+    {id:"c12278dm",b:"fun",l:"fun_3",t:"Kabza De Small - Tutu",labels:["Album"],cl:[],done:true,f:{ftype:"Album",artist:"Kabza De Small"}},
+    {id:"c1214zqg",b:"fun",l:"fun_4",t:"Mr Robot",labels:["Series"],cl:[],done:false,f:{ftype:"Series",platform:"Cinema",fstatus:"Watching",season:"1",episode:"2"}},
+    {id:"c12354so",b:"fun",l:"fun_4",t:"Silicone Valley",due:"2026-12-03",labels:["Movie"],cl:[],done:true,f:{ftype:"Movie",platform:"Look Movies",fstatus:"Finished"}},
+    {id:"c1236t1d",b:"fun",l:"fun_4",t:"The Great Hack",due:"2026-12-09",labels:["Movie"],cl:[],done:false,f:{ftype:"Movie",platform:"Look Movies",fstatus:"Want to watch"}}
   ],
   tx: [
-    { id: 't1', date: '2026-11-13', desc: 'GLS pay', amt: 72.82, type: 'in', cat: 'Wages' },
-    { id: 't2', date: '2026-11-10', desc: 'Klarna cover', amt: 10.95, type: 'out', cat: 'Debt' }
-  ]
+    {id:"t164",date:"2026-10-23",type:"in",cat:"Wages",desc:"Helpling job (paid)",amt:33.02,cur:"EUR",status:"Paid",method:"Wise"},
+    {id:"t165",date:"2026-10-31",type:"out",cat:"Debt repayment",desc:"I&M loan repayment",amt:734,cur:"KES",status:"Paid",method:"Wise"},
+    {id:"t166",date:"2026-10-31",type:"out",cat:"Bank fees",desc:"Wise charge on I&M transfer",amt:1.93,cur:"EUR",status:"Paid",method:"Wise"},
+    {id:"t167",date:"2026-10-31",type:"out",cat:"Sent to people",desc:"Sent to a friend",amt:4,cur:"EUR",status:"Paid",method:"Wise"},
+    {id:"t168",date:"2026-10-31",type:"out",cat:"Sent to people",desc:"Sent to my brother",amt:5.5,cur:"EUR",status:"Paid",method:"Wise"},
+    {id:"t169",date:"2026-10-31",type:"out",cat:"Phone",desc:"Okoa Jahazi repayment",amt:6,cur:"EUR",status:"Paid",method:"Wise"},
+    {id:"t170",date:"2026-10-31",type:"out",cat:"Sent to people",desc:"Sent to a friend",amt:5,cur:"EUR",status:"Paid",method:"Wise"},
+    {id:"t171",date:"2026-10-31",type:"in",cat:"Other income",desc:"Wise interest",amt:0.02,cur:"EUR",status:"Paid",method:"Wise"},
+    {id:"t172",date:"2026-11-09",type:"in",cat:"Wages",desc:"Helpling job (paid)",amt:34.91,cur:"EUR",status:"Paid",method:"Wise"},
+    {id:"t173",date:"2026-11-13",type:"in",cat:"Wages",desc:"GLS pay (shift 26 Oct)",amt:72.82,cur:"EUR",status:"Paid",method:"N26"},
+    {id:"t174",date:"2026-11-12",type:"in",cat:"Other income",desc:"Sister: money for the move",amt:450,cur:"EUR",status:"Paid",method:""},
+    {id:"t175",date:"2026-11-10",type:"out",cat:"Debt repayment",desc:"Klarna: phone cover",amt:10.95,cur:"EUR",status:"Paid",method:""},
+    {id:"t176",date:"2026-11-10",type:"out",cat:"Beer",desc:"Beer at REWE",amt:3.48,cur:"EUR",status:"Paid",method:""},
+    {id:"t177",date:"2026-11-11",type:"out",cat:"Phone",desc:"Network charge",amt:9.95,cur:"EUR",status:"Paid",method:""},
+    {id:"t178",date:"2026-11-11",type:"out",cat:"Beer",desc:"Beer",amt:8,cur:"EUR",status:"Paid",method:""},
+    {id:"t179",date:"2026-11-12",type:"out",cat:"Phone",desc:"Rebtel subscription",amt:5,cur:"EUR",status:"Paid",method:""},
+    {id:"t180",date:"2026-12-07",type:"out",cat:"Rent",desc:"Rent, Hamm room (first month)",amt:300,cur:"EUR",status:"Planned",method:"Wise"},
+    {id:"t181",date:"2026-12-07",type:"out",cat:"Miscellaneous",desc:"Deposit, Hamm room",amt:150,cur:"EUR",status:"Planned",method:"Wise"},
+    {id:"t182",date:"2026-11-14",type:"out",cat:"Beer",desc:"Beer for the weekend",amt:2.48,cur:"EUR",status:"Paid",method:""},
+    {id:"t183",date:"2026-11-13",type:"out",cat:"Clothes",desc:"Winter shoes",amt:37.98,cur:"EUR",status:"Paid",method:"Klarna"},
+    {id:"t184",date:"2026-11-14",type:"out",cat:"Sent to people",desc:"Sent to Dabrat",amt:5,cur:"EUR",status:"Paid",method:""},
+    {id:"t185",date:"2026-11-15",type:"out",cat:"Beer",desc:"Beer",amt:5.5,cur:"EUR",status:"Paid",method:""},
+    {id:"t186",date:"2026-11-18",type:"out",cat:"Miscellaneous",desc:"Library due fee",amt:1.5,cur:"EUR",status:"Paid",method:""},
+    {id:"t187",date:"2026-11-19",type:"out",cat:"Food",desc:"Energy drink",amt:2.84,cur:"EUR",status:"Paid",method:""},
+    {id:"t188",date:"2026-11-19",type:"out",cat:"Beer",desc:"Beer",amt:5.26,cur:"EUR",status:"Paid",method:""},
+    {id:"t189",date:"2026-12-01",type:"in",cat:"Wages",desc:"Helpling job",amt:45.6,cur:"EUR",status:"Paid",method:"Wise"},
+    {id:"t190",date:"2026-11-20",type:"out",cat:"Beer",desc:"Beer",amt:5.42,cur:"EUR",status:"Paid",method:""},
+    {id:"t191",date:"2026-11-20",type:"out",cat:"Clothes",desc:"Clothes",amt:14,cur:"EUR",status:"Paid",method:""},
+    {id:"t12014j3",date:"2026-11-24",type:"out",cat:"Beer",desc:"Beer",amt:2.43,cur:"EUR",status:"Paid",method:"Wise"},
+    {id:"t1204tja",date:"2026-11-26",type:"out",cat:"Utilities",desc:"Clothes",amt:12.99,cur:"EUR",status:"Paid",method:"Wise"},
+    {id:"t1205yad",date:"2026-11-26",type:"out",cat:"Food",desc:"Bread",amt:0.69,cur:"EUR",status:"Paid",method:"Wise"},
+    {id:"t1206ac5",date:"2026-11-26",type:"in",cat:"Other income",desc:"Interest",amt:0.45,cur:"EUR",status:"Paid",method:"Wise"},
+    {id:"t1207nf4",date:"2026-11-27",type:"out",cat:"Beer",desc:"Beer",amt:2.48,cur:"EUR",status:"Paid",method:"Wise"},
+    {id:"t1208m50",date:"2026-11-28",type:"out",cat:"Beer",desc:"Beer",amt:1.24,cur:"EUR",status:"Paid",method:"Wise"},
+    {id:"t121565p",date:"2026-12-15",type:"in",cat:"Wages",desc:"GLS Bornheim wages (shift 2 Nov)",amt:76.65,cur:"EUR",status:"Planned",method:"",src:"c30"},
+    {id:"t12168kc",date:"2026-12-15",type:"in",cat:"Wages",desc:"GLS Bornheim wages (shift 3 Nov)",amt:76.65,cur:"EUR",status:"Planned",method:"",src:"c31"},
+    {id:"t1217844",date:"2026-12-15",type:"in",cat:"Wages",desc:"GLS Bornheim wages (shift 5 Nov)",amt:76.65,cur:"EUR",status:"Planned",method:"",src:"c32"},
+    {id:"t1218lg1",date:"2026-12-15",type:"in",cat:"Wages",desc:"GLS Bornheim wages (shift 6 Nov)",amt:76.65,cur:"EUR",status:"Planned",method:"",src:"c33"},
+    {id:"t1219k9g",date:"2026-12-15",type:"in",cat:"Wages",desc:"GLS Bornheim wages (shift 13 Nov)",amt:76.65,cur:"EUR",status:"Planned",method:"",src:"c37"},
+    {id:"t1220dbx",date:"2026-12-15",type:"in",cat:"Wages",desc:"G3 wages (shift 24 Nov)",amt:124,cur:"EUR",status:"Planned",method:"",src:"c195"},
+    {id:"t1221xnl",date:"2026-12-15",type:"in",cat:"Wages",desc:"G3 wages (shift 27 Nov)",amt:131.75,cur:"EUR",status:"Planned",method:"",src:"c196"},
+    {id:"t1229oo3",date:"2026-12-15",type:"in",cat:"Wages",desc:"Spring Valley wages (shift 30 Nov)",amt:124,cur:"EUR",status:"Planned",method:"",src:"c1210ezi"},
+    {id:"t1238uuf",date:"2027-01-15",type:"in",cat:"Wages",desc:"Spring Valley wages (shift 3 Dec)",amt:125.6,cur:"EUR",status:"Planned",method:"",src:"c1209pj4"},
+    {id:"t1230ri9",date:"2026-11-30",type:"in",cat:"Helping",desc:"Bonus",amt:15,cur:"EUR",status:"Paid",method:"Wise"},
+    {id:"t1231d25",date:"2026-11-30",type:"out",cat:"Groceries",desc:"Apples at Rewe",amt:2.99,cur:"EUR",status:"Paid",method:"Wise"},
+    {id:"t1232j54",date:"2026-11-30",type:"out",cat:"Beer",desc:"Rewe",amt:1.64,cur:"EUR",status:"Paid",method:"Wise"},
+    {id:"t1233xog",date:"2026-12-01",type:"out",cat:"Food",desc:"Breakfast",amt:4.3,cur:"EUR",status:"Paid",method:"Wise"},
+    {id:"t12349tv",date:"2026-12-01",type:"out",cat:"Beer",desc:"Rewe",amt:3.49,cur:"EUR",status:"Paid",method:"Wise"},
+    {id:"t1239o04",date:"2026-12-02",type:"in",cat:"Wages",desc:"Wages",amt:0.04,cur:"EUR",status:"Paid",method:"Wise"},
+    {id:"t1240m8t",date:"2026-12-03",type:"out",cat:"Entertainment",desc:"Gaming",amt:2.49,cur:"EUR",status:"Paid",method:"Wise"},
+    {id:"t1241fuc",date:"2026-12-04",type:"out",cat:"Gift",desc:"Gift",amt:8.05,cur:"EUR",status:"Paid",method:"Wise"},
+    {id:"t1242chb",date:"2026-12-09",type:"in",cat:"Helping",desc:"Helping",amt:35,cur:"EUR",status:"Planned",method:"Wise"}
+  ],
+  seq: 2000
 };
 
-let data = JSON.parse(localStorage.getItem('sharkboard_v4')) || SEED;
-const save = () => localStorage.setItem('sharkboard_v4', JSON.stringify(data));
-let currentBoardId = null;
-let currentEditCard = null;
+// ============ STATE ============
+const KEY = 'sharkboard_full_v1';
+let S, view = 'home';
+const $ = s => document.querySelector(s);
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const dayDiff = iso => Math.round((new Date(iso+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5);
+const rateOf = c => c==='EUR'?1:c==='KES'?S.settings.rate:1;
+const toEUR = (a,c) => (+a||0)/rateOf(c||'EUR');
+const fmt = (n,d=2) => (+n).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+const eur = n => (n<0?'-':'')+'€'+fmt(Math.abs(n));
+const money = (a,c) => c==='EUR'||!c ? eur(a) : (c==='KES'?'KSh ':c+' ')+fmt(a,0);
+const fmtDate = iso => iso ? new Date(iso+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : '';
+const fmtShort = iso => iso ? new Date(iso+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}) : '';
+const B = id => S.boards.find(b=>b.id===id);
+const cardsOf = (b,l) => S.cards.filter(c=>c.b===b&&(!l||c.l===l));
+const debtLeft = c => Math.max(0,(+c.f.amount||0)+(+c.f.extra||0)-(c.f.pays||[]).reduce((s,p)=>s+(+p.amt||0),0));
+const uid = p => p+(S.seq=(S.seq||5000)+1)+Math.random().toString(36).slice(2,5);
+let saveT;
+function save(){ clearTimeout(saveT); saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},120); }
+function load(){ try{const r=localStorage.getItem(KEY); if(r)S=JSON.parse(r)}catch(e){} if(!S)S=JSON.parse(JSON.stringify(SEED)); }
 
-// --- NAVIGATION ---
-function showPage(pageId) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.getElementById('page-' + pageId).classList.add('active');
-  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-  const btn = document.getElementById('bnav-' + pageId);
-  if(btn) btn.classList.add('active');
-  
-  if(pageId === 'money') renderTransactions();
+function cash(){ let c=+S.settings.opening||0; for(const t of S.tx){ if(t.status!=='Paid')continue; const e=toEUR(t.amt,t.cur); c+=t.type==='in'?e:-e; } return c; }
+function debtTotals(){ let eurLeft=0,open=0; for(const c of cardsOf('debts')){ const l=debtLeft(c); eurLeft+=toEUR(l,c.f.cur); if(l>0)open++; } return {eurLeft,open}; }
+function monthKey(off=0){ const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()+off); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+function monthTx(off){ const k=monthKey(off); return S.tx.filter(t=>t.date.startsWith(k)); }
+function totals(list){ let inn=0,out=0,pin=0,pout=0; for(const t of list){ const e=toEUR(t.amt,t.cur); if(t.status==='Paid'){t.type==='in'?inn+=e:out+=e}else{t.type==='in'?pin+=e:pout+=e} } return {inn,out,pin,pout}; }
+function workStats(){ const days=new Set(); let hrsDone=0,hrsBooked=0; for(const c of cardsOf('jobs')){ if(c.f.jtype!=='Shift')continue; const lst=B('jobs').lists.find(l=>l.id===c.l); const booked=lst&&lst.name==='Shift booked', done=lst&&lst.name==='Shift done'; if(!(booked||done))continue; if(c.due)days.add(c.due); const h=+c.f.hours||0; done?hrsDone+=h:hrsBooked+=h; } return {days:days.size,hrsDone,hrsBooked}; }
+function getFunStats(){ const mus=cardsOf('fun','fun_3'); const mov=cardsOf('fun','fun_4'); return {mTotal:mus.length,mDone:mus.filter(c=>c.done).length,mvTotal:mov.length,mvFin:mov.filter(c=>c.done||c.f.fstatus==='Finished').length,mvWatch:mov.filter(c=>c.f.fstatus==='Watching').length}; }
+
+// ============ RENDER ============
+function go(v){ view=v; render(); }
+function render(){
+  const tabs=[['home','Home'],['money','Money'],...S.boards.map(b=>[b.id,b.name])];
+  const openCount=b=>cardsOf(b).filter(c=>!c.done).length;
+  $('#tabs').innerHTML=tabs.map(([id,n])=>`<button class="tab ${view===id?'on':''}" onclick="go('${id}')">${esc(n)}${B(id)?`<span class="n">${openCount(id)}</span>`:''}</button>`).join('');
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('on'));
+  const bn=$('#bn-'+view); if(bn)bn.classList.add('on');
+  const app=$('#app'); app.innerHTML='';
+  if(view==='home')renderHome(app);
+  else if(view==='money')renderMoney(app);
+  else renderBoard(B(view),app);
 }
 
-function showBoard(boardId) {
-  currentBoardId = boardId;
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.getElementById('page-board').classList.add('active');
-  document.querySelectorAll('.top-nav button').forEach(b => b.classList.remove('active'));
-  document.getElementById('nav-' + boardId).classList.add('active');
-  
-  const board = data.boards.find(b => b.id === boardId);
-  document.getElementById('board-title').innerText = board.name;
-  
-  // Show clear button only for Moving
-  document.getElementById('btn-clear-board').style.display = boardId === 'moving' ? 'block' : 'none';
-  
-  renderKanban(board);
-}
-
-// --- RENDERING ---
-function renderKanban(board) {
-  const container = document.getElementById('kanban-container');
-  container.innerHTML = '';
-  
-  board.lists.forEach(list => {
-    const cards = data.cards.filter(c => c.b === board.id && c.l === list.id);
-    const col = document.createElement('div');
-    col.className = 'kanban-col';
-    col.innerHTML = `<h3>${list.name} <span>${cards.length}</span></h3><div class="cards-container" id="col-${list.id}"></div><button class="btn" style="padding:8px; font-size:12px; margin-top:5px;" onclick="openAddCard('${board.id}', '${list.id}')">+ Add Card</button>`;
-    container.appendChild(col);
-    
-    const cardContainer = col.querySelector('.cards-container');
-    cards.forEach(card => {
-      const el = document.createElement('div');
-      el.className = 'k-card ' + (card.done ? 'done' : '');
-      el.onclick = () => openEditCard(card.id);
-      
-      let metaHtml = '';
-      if(card.f.label) {
-        let labelClass = 'label-core';
-        if(card.f.label === 'Elective') labelClass = 'label-elective';
-        if(card.f.label === 'Psychology') labelClass = 'label-psych';
-        if(card.f.label === 'Game') labelClass = 'label-game';
-        metaHtml += `<span class="label ${labelClass}">${card.f.label}</span>`;
-      }
-      if(card.f.status) metaHtml += `<span class="badge">${card.f.status}</span>`;
-      if(card.f.grade) metaHtml += `<span class="badge badge-grade">Grade ${card.f.grade}</span>`;
-      if(card.f.time) metaHtml += `<span class="badge">${card.f.time}</span>`;
-      if(card.f.artist) metaHtml += `<span class="badge">${card.f.artist}</span>`;
-      
-      el.innerHTML = `<div class="k-title">${card.t}</div><div class="k-meta">${metaHtml}</div>`;
-      cardContainer.appendChild(el);
-    });
-  });
-}
-
-function renderTransactions() {
-  const list = document.getElementById('tx-list');
-  list.innerHTML = data.tx.map(t => `
-    <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border);">
-      <div><b>${t.desc}</b><br><small style="color:var(--muted)">${t.date} · ${t.cat}</small></div>
-      <div style="color:${t.type==='in'?'var(--green)':'var(--red)'}; font-weight:bold">${t.type==='in'?'+':'-'}€${t.amt}</div>
+function renderHome(app){
+  const bal=cash(); const dt=debtTotals(); const mt=totals(monthTx(0)); const ws=workStats(); const fs=getFunStats();
+  const goals=cardsOf('goals'); const gT=goals.reduce((s,c)=>s+(+c.f.target||0),0); const gS=goals.reduce((s,c)=>s+Math.min(+c.f.saved||0,+c.f.target||1e9),0);
+  const courses=cardsOf('soest'); const cp=courses.filter(c=>c.done).length;
+  const oku=cardsOf('ouk'); const op=oku.filter(c=>c.done).length;
+  const daysMove=dayDiff(S.settings.moveDate);
+  const upcoming=S.cards.filter(c=>c.due&&!c.done&&c.b!=='soest'&&c.b!=='ouk'&&dayDiff(c.due)<=45).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,12);
+  const upShifts=cardsOf('jobs').filter(c=>c.f.jtype==='Shift'&&!c.done&&c.due).sort((a,b)=>a.due.localeCompare(b.due));
+  const tile=(k,v,s,go,cls='')=>`<button class="tile" onclick="go('${go}')"><div class="k">${k}</div><div class="v ${cls}">${v}</div><div class="s">${s}</div></button>`;
+  app.innerHTML=`
+    <div class="hello"><h1>Good day, ${esc(S.settings.name)}</h1><p>${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p></div>
+    <div class="grid">
+      ${tile('Total Balance',eur(bal),'All-time available','money',bal<0?'bad':'good')}
+      ${tile('This month',eur(mt.inn-mt.out),`In ${eur(mt.inn)} · Out ${eur(mt.out)}`,'money')}
+      ${tile('Debt left',eur(dt.eurLeft),`${dt.open} open · KSh ${fmt(dt.eurLeft*S.settings.rate,0)}`,'debts','bad')}
+      ${tile('Days to move',daysMove>=0?daysMove:'Done',fmtDate(S.settings.moveDate),'move')}
+      ${tile('Work days',`${ws.days} / ${S.settings.workLimit}`,`${fmt(ws.hrsDone,1)}h worked`,'jobs')}
+      ${tile('Savings',gT?Math.round(gS/gT*100)+'%':'0%',`${eur(gS)} of ${eur(gT)}`,'goals')}
+      ${tile('Music',`${fs.mDone}/${fs.mTotal}`,`${fs.mvWatch} watching · ${fs.mvFin} finished`,'fun')}
+      ${tile('Soest',`${cp}/${courses.length}`,'courses passed','soest')}
+      ${tile('OUK',`${op}/${oku.length}`,'units passed','ouk')}
     </div>
-  `).join('');
+    <div class="cols">
+      <div class="sec"><h2>Upcoming Shifts</h2>${upShifts.length?upShifts.map(c=>{const od=dayDiff(c.due)<0;return `<div class="row-item" onclick="openCardModal('${c.id}')"><div class="grow"><b>${esc(c.t)}</b><small>${fmtDate(c.due)} · ${c.f.hours}h @ €${c.f.wage}</small></div><span class="badge ${od?'overdue':'soon'}">${od?'OVERDUE':dayDiff(c.due)+'d'}</span></div>`}).join(''):'<div class="empty">No upcoming shifts.</div>'}</div>
+      <div class="sec"><h2>Coming up</h2>${upcoming.length?upcoming.map(c=>{const d=dayDiff(c.due);return `<div class="row-item" onclick="openCardModal('${c.id}')"><div class="grow"><b>${esc(c.t)}</b><small>${esc(B(c.b).name)} · ${fmtDate(c.due)}</small></div><span class="badge ${d<0?'late':d<=3?'soon':''}">${d<0?(-d)+'d overdue':d===0?'Today':d+'d'}</span></div>`}).join(''):'<div class="empty">Nothing due.</div>'}</div>
+    </div>`;
 }
 
-// --- ACTIONS ---
-function clearCurrentBoard() {
-  if(confirm('Delete all cards in this board?')) {
-    data.cards = data.cards.filter(c => c.b !== currentBoardId);
-    save();
-    showBoard(currentBoardId);
-  }
+function renderMoney(app){
+  const k=monthKey(0); const T=totals(S.tx.filter(t=>t.date.startsWith(k))); const bal=cash();
+  const list=S.tx.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30);
+  app.innerHTML=`
+    <div class="grid">
+      <div class="tile"><div class="k">Income</div><div class="v good">${eur(T.inn)}</div><div class="s">This month</div></div>
+      <div class="tile"><div class="k">Spent</div><div class="v">${eur(T.out)}</div><div class="s">This month</div></div>
+      <div class="tile"><div class="k">Left this month</div><div class="v ${T.inn-T.out<0?'bad':'good'}">${eur(T.inn-T.out)}</div><div class="s">Income minus expenses</div></div>
+      <div class="tile"><div class="k">Total Balance</div><div class="v ${bal<0?'bad':'good'}">${eur(bal)}</div><div class="s">All-time carried forward</div></div>
+    </div>
+    <div class="sec"><h2>Transactions <button class="btn sm p" onclick="openTxModal()">Add</button></h2>
+    ${list.length?list.map(t=>`<div class="row-item" onclick="openTxModal('${t.id}')"><div class="grow"><b>${esc(t.desc||t.cat)}</b><small>${esc(t.cat)} · ${fmtDate(t.date)}${t.status==='Planned'?' · Planned':''}</small></div><span style="font-weight:700;color:${t.type==='in'?'var(--good)':'var(--bad)'}">${t.type==='in'?'+':'-'}${money(t.amt,t.cur)}</span></div>`).join(''):'<div class="empty">No entries.</div>'}</div>`;
 }
 
-function openAddCard(boardId, listId) {
-  currentEditCard = null;
-  document.getElementById('modal-title').innerText = 'Add Card';
-  document.getElementById('modal-delete').style.display = 'none';
-  document.getElementById('modal-body').innerHTML = `
-    <input id="f-title" placeholder="Title">
-    <input id="f-label" placeholder="Label (e.g. Core, Game, Album)">
-    <input id="f-status" placeholder="Status/Grade (Optional)">
-  `;
-  document.getElementById('modal-save').onclick = () => {
-    const title = document.getElementById('f-title').value;
-    if(!title) return alert('Title required');
-    data.cards.push({
-      id: 'c'+Date.now(), b: boardId, l: listId, t: title, done: false,
-      f: { label: document.getElementById('f-label').value, status: document.getElementById('f-status').value }
-    });
-    save(); closeModal(); showBoard(boardId);
-  };
-  document.getElementById('modal').classList.add('open');
+function renderBoard(b,app){
+  const subMap={debt:`${debtTotals().open} open · ${eur(debtTotals().eurLeft)} left`,goal:'Savings progress',job:'Drag cards as things progress',course:'Tick when passed',fun:'Track your media',task:'Organize tasks',bill:'Due dates show colour',book:'Reading list'};
+  app.innerHTML=`<div class="hello"><h1>${esc(b.name)}</h1><p>${subMap[b.kind]||''}</p></div>
+    <div class="board">${b.lists.map(l=>{const cs=cardsOf(b.id,l.id);const sorted=b.kind==='bill'?cs.slice().sort((x,y)=>(x.due||'9').localeCompare(y.due||'9')):cs;
+      return `<div class="col"><h3>${esc(l.name)}<span class="cnt">${cs.length}</span></h3><div class="cards">${sorted.map(c=>cardHTML(c,b)).join('')}</div><button class="addbtn" onclick="openCardModal(null,'${b.id}','${l.id}')">＋ Add a card</button></div>`;
+    }).join('')}</div>`;
 }
 
-function openEditCard(cardId) {
-  const card = data.cards.find(c => c.id === cardId);
-  if(!card) return;
-  currentEditCard = card;
-  document.getElementById('modal-title').innerText = 'Edit Card';
-  document.getElementById('modal-delete').style.display = 'block';
-  document.getElementById('modal-body').innerHTML = `
-    <input id="f-title" value="${card.t}">
-    <label style="color:var(--muted); font-size:12px;">Move to list:</label>
-    <select id="f-list">
-      ${data.boards.find(b=>b.id===card.b).lists.map(l => `<option value="${l.id}" ${card.l===l.id?'selected':''}>${l.name}</option>`).join('')}
-    </select>
-    <input id="f-label" value="${card.f.label||''}" placeholder="Label">
-    <input id="f-status" value="${card.f.status||''}" placeholder="Status/Grade">
-    <label style="display:flex; align-items:center; gap:10px; margin-top:10px; color:var(--muted);">
-      <input type="checkbox" id="f-done" ${card.done?'checked':''} style="width:auto;"> Mark as Done
-    </label>
-  `;
-  document.getElementById('modal-save').onclick = () => {
-    card.t = document.getElementById('f-title').value;
-    card.l = document.getElementById('f-list').value;
-    card.done = document.getElementById('f-done').checked;
-    card.f.label = document.getElementById('f-label').value;
-    card.f.status = document.getElementById('f-status').value;
-    save(); closeModal(); showBoard(card.b);
-  };
-  document.getElementById('modal-delete').onclick = () => {
-    if(confirm('Delete this card?')) {
-      data.cards = data.cards.filter(c => c.id !== cardId);
-      save(); closeModal(); showBoard(card.b);
+function cardHTML(c,b){
+  const k=b.kind,f=c.f; let body='';
+  if(k==='debt'){const left=debtLeft(c),tot=(+f.amount||0)+(+f.extra||0),p=tot?(tot-left)/tot*100:0;
+    body=`<div class="amt"><span>${left>0?money(left,f.cur):'Cleared'}</span><small>${f.cur!=='EUR'&&left>0?'≈ '+eur(toEUR(left,f.cur)):''}</small></div><div class="bar ${left<=0?'green':''}"><i style="width:${p}%"></i></div>`;}
+  if(k==='goal'){const p=f.target?Math.min(100,(+f.saved||0)/f.target*100):0;
+    body=`<div class="amt"><span>${eur(+f.saved||0)}</span><small>of ${f.target?eur(f.target):'no target'}</small></div><div class="bar ${p>=100?'green':''}"><i style="width:${p}%"></i></div>`;}
+  if(k==='job'&&f.jtype==='Shift'){const est=Math.round(((+f.hours||0)*(+f.wage||0))*100)/100;
+    body=`<div class="cmeta">${f.hours?`<span class="chip shift">${f.hours}h</span>`:''}${f.wage?`<span class="chip shift">€${f.wage}/h</span>`:''}${est?`<span class="badge ok">≈ ${eur(est)}</span>`:''}</div>`;}
+  if(k==='bill'&&f.amount){body=`<div class="amt"><span>${money(f.amount,f.cur)}</span><small>${f.cur!=='EUR'?'≈ '+eur(toEUR(f.amount,f.cur)):''}</small></div>`;}
+  if(k==='fun'){const bud=(+f.budget||0)*60;const sess=(f.sessions||[]);const m=sess.reduce((a,s)=>a+(+s.min||0),0);
+    if(bud)body=`<div class="amt"><span>${m} min</span><small>of ${f.budget}h budget</small></div><div class="bar"><i style="width:${Math.min(100,m/bud*100)}%"></i></div>`;
+    if(f.fstatus)body+=`<div class="cmeta"><span class="chip">${esc(f.fstatus)}</span>${f.platform?`<span class="badge">${esc(f.platform)}</span>`:''}${f.season?`<span class="badge">S${f.season}E${f.episode}</span>`:''}</div>`;
+    if(f.artist)body+=`<div class="cmeta"><span class="badge">${esc(f.artist)}</span></div>`;}
+  if(k==='course'){body=`<div class="cmeta">${f.status==='Current'?'<span class="chip">Current</span>':''}${f.status==='Passed'?'<span class="chip" style="background:var(--good)">Passed</span>':''}${f.grade?`<span class="badge grade">Grade ${esc(f.grade)}</span>`:''}</div>`;}
+  if(k==='book'&&f.author){body=`<div class="cmeta"><span class="badge">${esc(f.author)}</span></div>`;}
+  const chips=(c.labels||[]).map(l=>{let cls='';if(l==='Core')cls='core';if(l==='Elective')cls='elective';if(l==='Shift')cls='shift';if(l==='Application')cls='app';if(l==='Interview')cls='interview';if(l==='Other loan')cls='loan';if(l==='Family loan')cls='family';if(l==='Credit / BNPL')cls='credit';return `<span class="chip ${cls}">${esc(l)}</span>`}).join('');
+  const due=c.due?`<span class="badge ${c.done?'':dayDiff(c.due)<0?'overdue':dayDiff(c.due)<=3?'soon':''}">${c.done?fmtShort(c.due):(dayDiff(c.due)<0?(-dayDiff(c.due))+'d overdue':dayDiff(c.due)===0?'Today':dayDiff(c.due)===1?'Tomorrow':fmtShort(c.due))}</span>`:'';
+  return `<div class="card ${c.done?'done':''}" onclick="openCardModal('${c.id}')">${chips?`<div style="margin-bottom:4px">${chips}</div>`:''}<div class="ct">${esc(c.t)}</div>${body}${due?`<div class="cmeta" style="margin-top:4px">${due}</div>`:''}</div>`;
+}
+
+// ============ MODALS ============
+function modal(html){ const r=$('#modal-root'); r.innerHTML=`<div class="scrim" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="x" onclick="closeModal()">✕</button>${html}</div></div>`; }
+function closeModal(){ $('#modal-root').innerHTML=''; }
+function toast(m){ const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),1800); }
+
+function openCardModal(id,boardId,listId){
+  const c=id?S.cards.find(x=>x.id===id):null;
+  const b=B(boardId||c.b);
+  const k=b.kind;
+  const card=c||{t:'',b:boardId,l:listId||b.lists[0].id,due:'',labels:[],cl:[],done:false,f:{}};
+  if(k==='debt'&&!card.f.amount)card.f={amount:0,cur:'EUR',extra:0,pays:[]};
+  if(k==='goal'&&!card.f.target)card.f={target:0,saved:0};
+  if(k==='job'&&!card.f.jtype)card.f={jtype:'Shift',wage:0,hours:0,paid:0};
+  if(k==='bill'&&!card.f.amount)card.f={amount:0,cur:'EUR'};
+  if(k==='course'&&!card.f.status)card.f={status:'Planned',grade:''};
+  if(k==='fun'&&!card.f.ftype)card.f={ftype:'Movie',fstatus:'Want to watch',platform:'',budget:0,sessions:[]};
+  if(k==='book'&&!card.f.author)card.f={author:''};
+
+  let fields='';
+  if(k==='debt')fields=`<div class="three f"><div><label>Amount</label><input type="number" step="any" id="f_amount" value="${card.f.amount||''}"></div><div><label>Currency</label><select id="f_cur">${['EUR','KES'].map(x=>`<option ${card.f.cur===x?'selected':''}>${x}</option>`).join('')}</select></div><div><label>Extra</label><input type="number" step="any" id="f_extra" value="${card.f.extra||''}"></div></div><div class="f"><label>Notes</label><textarea id="f_d">${esc(card.d||'')}</textarea></div>`;
+  else if(k==='goal')fields=`<div class="two f"><div><label>Target (EUR)</label><input type="number" step="any" id="f_target" value="${card.f.target||''}"></div><div><label>Saved (EUR)</label><input type="number" step="any" id="f_saved" value="${card.f.saved||''}"></div></div><div class="f"><label>Notes</label><textarea id="f_d">${esc(card.d||'')}</textarea></div>`;
+  else if(k==='job')fields=`<div class="three f"><div><label>Type</label><select id="f_jtype">${['Shift','Application','Interview / Appointment'].map(x=>`<option ${card.f.jtype===x?'selected':''}>${x}</option>`).join('')}</select></div><div><label>Wage €</label><input type="number" step="any" id="f_wage" value="${card.f.wage||''}"></div><div><label>Hours</label><input type="number" step="any" id="f_hours" value="${card.f.hours||''}"></div></div><div class="f"><label>Notes</label><textarea id="f_d">${esc(card.d||'')}</textarea></div>`;
+  else if(k==='bill')fields=`<div class="two f"><div><label>Amount</label><input type="number" step="any" id="f_amount" value="${card.f.amount||''}"></div><div><label>Currency</label><select id="f_cur">${['EUR','KES'].map(x=>`<option ${card.f.cur===x?'selected':''}>${x}</option>`).join('')}</select></div></div><div class="f"><label>Notes</label><textarea id="f_d">${esc(card.d||'')}</textarea></div>`;
+  else if(k==='course')fields=`<div class="three f"><div><label>Status</label><select id="f_status">${['Planned','Current','Passed'].map(x=>`<option ${card.f.status===x?'selected':''}>${x}</option>`).join('')}</select></div><div><label>Grade</label><input id="f_grade" value="${esc(card.f.grade||'')}"></div><div><label>Exam date</label><input type="date" id="f_exam" value="${card.f.exam||''}"></div></div>`;
+  else if(k==='fun')fields=`<div class="three f"><div><label>Type</label><select id="f_ftype">${['Album','Movie','Series','Podcast','Game'].map(x=>`<option ${card.f.ftype===x?'selected':''}>${x}</option>`).join('')}</select></div><div><label>Status</label><select id="f_fstatus">${['Want to watch','Watching','Finished'].map(x=>`<option ${card.f.fstatus===x?'selected':''}>${x}</option>`).join('')}</select></div><div><label>Platform/Artist</label><input id="f_platform" value="${esc(card.f.platform||card.f.artist||'')}"></div></div><div class="two f"><div><label>Season</label><input id="f_season" value="${card.f.season||''}"></div><div><label>Episode</label><input id="f_episode" value="${card.f.episode||''}"></div></div>`;
+  else if(k==='book')fields=`<div class="f"><label>Author</label><input id="f_author" value="${esc(card.f.author||'')}"></div>`;
+  else fields=`<div class="f"><label>Notes</label><textarea id="f_d">${esc(card.d||'')}</textarea></div>`;
+
+  modal(`<h2>${id?'Edit':'Add'} ${esc(b.name)}</h2>
+    <div class="f"><label>Title</label><input id="m_t" value="${esc(card.t)}"></div>
+    <div class="two f"><div><label>List</label><select id="m_l">${b.lists.map(l=>`<option value="${l.id}" ${card.l===l.id?'selected':''}>${esc(l.name)}</option>`).join('')}</select></div><div><label>Due date</label><input type="date" id="m_due" value="${card.due||''}"></div></div>
+    ${fields}
+    <div class="f"><label>Labels (comma-separated)</label><input id="m_labels" value="${(card.labels||[]).join(', ')}"></div>
+    <div class="foot">${id?'<button class="btn d" onclick="deleteCard(\''+id+'\')">Delete</button>':'<span></span>'}<button class="btn p" onclick="saveCard('${b.id}','${id||''}')">Save</button></div>`);
+}
+
+function saveCard(bid,id){
+  const b=B(bid);
+  const t=document.getElementById('m_t').value.trim();
+  if(!t)return alert('Title required');
+  const labels=document.getElementById('m_labels').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const l=document.getElementById('m_l').value;
+  const due=document.getElementById('m_due').value;
+  const listObj=b.lists.find(x=>x.id===l);
+  let card;
+  if(id){card=S.cards.find(c=>c.id===id);}
+  else{card={id:uid('c'),b:bid,l:t?'':''};S.cards.push(card);}
+  card.t=t; card.l=l; card.due=due; card.labels=labels; card.cl=card.cl||[]; card.f=card.f||{};
+  card.done=!!listObj.done;
+  if(b.kind==='debt'){card.f.amount=+document.getElementById('f_amount').value||0;card.f.cur=document.getElementById('f_cur').value;card.f.extra=+document.getElementById('f_extra').value||0;card.f.pays=card.f.pays||[];card.d=document.getElementById('f_d').value;}
+  if(b.kind==='goal'){card.f.target=+document.getElementById('f_target').value||0;card.f.saved=+document.getElementById('f_saved').value||0;card.d=document.getElementById('f_d').value;}
+  if(b.kind==='job'){card.f.jtype=document.getElementById('f_jtype').value;card.f.wage=+document.getElementById('f_wage').value||0;card.f.hours=+document.getElementById('f_hours').value||0;card.d=document.getElementById('f_d').value;card.f.paid=card.f.paid||0;
+    // Auto-create linked planned wage tx (deduped by src)
+    if(card.f.jtype==='Shift'&&card.f.hours&&card.f.wage){
+      const est=Math.round(card.f.hours*card.f.wage*100)/100;
+      const payMonth=new Date(card.due||today());payMonth.setMonth(payMonth.getMonth()+S.settings.payLag);payMonth.setDate(S.settings.payDay);
+      const payDate=payMonth.getFullYear()+'-'+String(payMonth.getMonth()+1).padStart(2,'0')+'-'+String(S.settings.payDay).padStart(2,'0');
+      let linked=S.tx.find(x=>x.src===card.id);
+      if(!linked){linked={id:uid('t'),src:card.id,date:payDate,type:'in',cat:'Wages',desc:`${card.t} wages`,amt:est,cur:'EUR',status:'Planned',method:''};S.tx.push(linked);}
+      else{linked.amt=est;linked.date=payDate;linked.desc=`${card.t} wages`;}
     }
-  };
-  document.getElementById('modal').classList.add('open');
+  }
+  if(b.kind==='bill'){card.f.amount=+document.getElementById('f_amount').value||0;card.f.cur=document.getElementById('f_cur').value;card.d=document.getElementById('f_d').value;}
+  if(b.kind==='course'){card.f.status=document.getElementById('f_status').value;card.f.grade=document.getElementById('f_grade').value;card.f.exam=document.getElementById('f_exam').value;card.done=card.f.status==='Passed';}
+  if(b.kind==='fun'){card.f.ftype=document.getElementById('f_ftype').value;card.f.fstatus=document.getElementById('f_fstatus').value;const p=document.getElementById('f_platform').value;if(card.f.ftype==='Album')card.f.artist=p;else card.f.platform=p;card.f.season=document.getElementById('f_season').value;card.f.episode=document.getElementById('f_episode').value;card.f.budget=card.f.budget||0;card.f.sessions=card.f.sessions||[];card.done=card.f.fstatus==='Finished';}
+  if(b.kind==='book'){card.f.author=document.getElementById('f_author').value;}
+  save(); closeModal(); render(); toast('Saved');
 }
 
-function openAddModal() {
-  // Simple generic add - defaults to Priorities To Do
-  openAddCard('prio', 'l1'); 
+function deleteCard(id){
+  if(!confirm('Delete this card?'))return;
+  S.cards=S.cards.filter(c=>c.id!==id);
+  S.tx=S.tx.filter(t=>t.src!==id);
+  save(); closeModal(); render(); toast('Deleted');
 }
 
-function closeModal() { document.getElementById('modal').classList.remove('open'); }
-function downloadBackup() {
-  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sharkboard-backup.json'; a.click();
+function openTxModal(id){
+  const t=id?S.tx.find(x=>x.id===id):{date:today(),type:'out',cat:'Food',desc:'',amt:'',cur:'EUR',status:'Paid',method:''};
+  const cats=['Wages','Other income','Rent','Food','Groceries','Transport','Tuition','Books','Phone','Utilities','Health','Insurance','Debt repayment','Savings','Beer','Clothes','Entertainment','Gift','Sent to people','Bank fees','Helping','Miscellaneous'];
+  modal(`<h2>${id?'Edit':'Add'} Transaction</h2>
+    <div class="f"><input id="x_amt" type="number" step="any" placeholder="0.00" value="${t.amt}" style="font-size:32px;font-weight:800;text-align:center"></div>
+    <div class="two f"><div><label>Currency</label><select id="x_cur">${['EUR','KES'].map(x=>`<option ${t.cur===x?'selected':''}>${x}</option>`).join('')}</select></div><div><label>Date</label><input type="date" id="x_date" value="${t.date}"></div></div>
+    <div class="two f"><div><label>Type</label><select id="x_type"><option value="in" ${t.type==='in'?'selected':''}>Income</option><option value="out" ${t.type==='out'?'selected':''}>Expense</option></select></div><div><label>Status</label><select id="x_status">${['Paid','Planned'].map(x=>`<option ${t.status===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
+    <div class="f"><label>Category</label><select id="x_cat">${cats.map(x=>`<option ${t.cat===x?'selected':''}>${x}</option>`).join('')}</select></div>
+    <div class="f"><label>Description</label><input id="x_desc" value="${esc(t.desc||'')}"></div>
+    <div class="f"><label>Method</label><input id="x_method" value="${esc(t.method||'')}" placeholder="Wise, N26, cash"></div>
+    <div class="foot">${id?'<button class="btn d" onclick="deleteTx(\''+id+'\')">Delete</button>':'<span></span>'}<button class="btn p" onclick="saveTx('${id||''}')">Save</button></div>`);
 }
 
-// Init
-showPage('home');
+function saveTx(id){
+  const amt=+document.getElementById('x_amt').value;
+  if(!amt)return alert('Enter amount');
+  const obj={amt,cur:document.getElementById('x_cur').value,date:document.getElementById('x_date').value,type:document.getElementById('x_type').value,status:document.getElementById('x_status').value,cat:document.getElementById('x_cat').value,desc:document.getElementById('x_desc').value.trim()||document.getElementById('x_cat').value,method:document.getElementById('x_method').value.trim()};
+  if(id){Object.assign(S.tx.find(x=>x.id===id),obj);}
+  else{obj.id=uid('t');S.tx.push(obj);}
+  save(); closeModal(); render(); toast('Saved');
+}
+
+function deleteTx(id){ if(!confirm('Delete?'))return; S.tx=S.tx.filter(x=>x.id!==id); save(); closeModal(); render(); }
+
+function showSettings(){
+  modal(`<h2>Settings & Backup</h2>
+    <div class="two f"><div><label>Name</label><input id="s_name" value="${esc(S.settings.name)}"></div><div><label>KSh per €1</label><input type="number" step="any" id="s_rate" value="${S.settings.rate}"></div></div>
+    <div class="two f"><div><label>Move date</label><input type="date" id="s_move" value="${S.settings.moveDate}"></div><div><label>Work-day limit</label><input type="number" id="s_lim" value="${S.settings.workLimit}"></div></div>
+    <div class="f"><label>Opening balance (EUR)</label><input type="number" step="any" id="s_open" value="${S.settings.opening||0}"></div>
+    <div class="f"><label>Backup</label><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="downloadBackup()">⬇ Download JSON</button><button class="btn" onclick="document.getElementById('b_file').click()">⬆ Restore JSON</button><input type="file" id="b_file" accept=".json,.txt" hidden onchange="restoreBackup(this)"></div></div>
+    <div class="foot"><button class="btn d" onclick="if(confirm('Reset to default data?')){localStorage.removeItem('${KEY}');location.reload()}">Reset</button><button class="btn p" onclick="saveSettings()">Save</button></div>`);
+}
+
+function saveSettings(){
+  S.settings.name=document.getElementById('s_name').value;
+  S.settings.rate=+document.getElementById('s_rate').value;
+  S.settings.moveDate=document.getElementById('s_move').value;
+  S.settings.workLimit=+document.getElementById('s_lim').value;
+  S.settings.opening=+document.getElementById('s_open').value;
+  save(); closeModal(); render(); toast('Saved');
+}
+
+function downloadBackup(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'})); a.download='sharkboard-'+today()+'.json'; a.click(); }
+function restoreBackup(input){ const f=input.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ const j=JSON.parse(r.result.replace(/^\uFEFF/,'')); if(!j.cards||!j.tx)throw 0; S=j; save(); closeModal(); render(); toast('Restored!'); }catch(e){ toast('Invalid file'); } }; r.readAsText(f); }
+
+load(); render();
 </script>
 </body>
 </html>
