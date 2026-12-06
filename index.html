@@ -46,6 +46,7 @@ button.tile:hover{outline:2px solid var(--accent)}
 .badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--ink2);background:var(--list);border-radius:6px;padding:2px 6px;font-weight:600}
 .badge.late{background:var(--bad);color:#fff}.badge.soon{background:#fbe4b8;color:#6b4300}.badge.ok{background:#d6f0e0;color:#14673a}
 .badge.overdue{background:var(--bad);color:#fff;font-weight:700}
+.badge.planned{background:var(--accent);color:#000;font-weight:700}
 .chip{font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px;color:#fff;line-height:16px;background:var(--accent);display:inline-block;margin-right:4px;color:#000}
 .chip.core{background:#3b6fd1;color:#fff}.chip.elective{background:#7a5cc8;color:#fff}.chip.shift{background:#0e8a8a;color:#fff}.chip.loan{background:var(--bad);color:#fff}
 .fab{position:fixed;right:18px;bottom:80px;height:54px;border-radius:27px;border:0;background:var(--accent);color:#000;box-shadow:0 6px 18px rgba(0,0,0,.35);padding:0 20px 0 16px;font-weight:800;display:flex;align-items:center;gap:8px;z-index:20;font-size:16px}
@@ -68,7 +69,6 @@ button.tile:hover{outline:2px solid var(--accent)}
 .btn.sm{padding:5px 10px;font-size:13px}
 .foot{display:flex;gap:8px;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--accent);padding:9px 16px;border-radius:20px;font-weight:600;z-index:90;box-shadow:0 6px 20px rgba(0,0,0,.35)}
-/* Kanban Board */
 .board{display:flex;overflow-x:auto;flex-wrap:nowrap;gap:12px;padding-bottom:10px;scroll-snap-type:x mandatory}
 .board::-webkit-scrollbar{height:6px}
 .board::-webkit-scrollbar-thumb{background:rgba(255,255,255,.3);border-radius:3px}
@@ -106,11 +106,9 @@ button.tile:hover{outline:2px solid var(--accent)}
 <div id="modal-root"></div>
 
 <script>
-// Inline PWA Manifest for "Add to Home Screen"
 const manifest = { name: "SharkBoard", short_name: "SharkBoard", start_url: ".", display: "standalone", background_color: "#0b2a3f", theme_color: "#0b2a3f", icons: [{src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦈</text></svg>", sizes: "100x100", type: "image/svg+xml"}] };
 const link = document.createElement('link'); link.rel = 'manifest'; link.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest)); document.head.appendChild(link);
 
-// ============ FULL REAL DATA ============
 const SEED = {
   settings: {rate:142.775, opening:0, moveDate:"2026-12-07", workLimit:140, name:"Sharman", payDay:15},
   boards: [
@@ -369,7 +367,6 @@ const SEED = {
   seq: 2000
 };
 
-// ============ STATE ============
 const KEY = 'sharkboard_full_v1';
 let S, view = 'home';
 const $ = s => document.querySelector(s);
@@ -399,22 +396,15 @@ function totals(list){ let inn=0,out=0,pin=0,pout=0; for(const t of list){ const
 function workStats(){ const days=new Set(); let hrsDone=0,hrsBooked=0; for(const c of cardsOf('jobs')){ if(c.f.jtype!=='Shift')continue; const lst=B('jobs').lists.find(l=>l.id===c.l); const booked=lst&&lst.name==='Shift booked', done=lst&&lst.name==='Shift done'; if(!(booked||done))continue; if(c.due)days.add(c.due); const h=+c.f.hours||0; done?hrsDone+=h:hrsBooked+=h; } return {days:days.size,hrsDone,hrsBooked}; }
 function getFunStats(){ const mus=cardsOf('fun','fun_3'); const mov=cardsOf('fun','fun_4'); return {mTotal:mus.length,mDone:mus.filter(c=>c.done).length,mvTotal:mov.length,mvFin:mov.filter(c=>c.done||c.f.fstatus==='Finished').length,mvWatch:mov.filter(c=>c.f.fstatus==='Watching').length}; }
 
-// ============ RENDER ============
 function go(v){ view=v; render(); }
 function render(){
-  // Top Nav (Excluding bottom nav items)
   const bottomNavItems = ['home', 'money', 'debts', 'jobs'];
   const topTabs = S.boards.filter(b => !bottomNavItems.includes(b.id)).map(b => [b.id, b.name]);
   const openCount=b=>cardsOf(b).filter(c=>!c.done).length;
   $('#tabs').innerHTML=topTabs.map(([id,n])=>`<button class="tab ${view===id?'on':''}" onclick="go('${id}')">${esc(n)}<span class="n">${openCount(id)}</span></button>`).join('');
-  
-  // Bottom Nav Active State
   document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('on'));
   const bn=$('#bn-'+view); if(bn)bn.classList.add('on');
-  
-  // FAB Visibility (Only on Home and Money)
   $('#fab').style.display = (view === 'home' || view === 'money') ? 'flex' : 'none';
-
   const app=$('#app'); app.innerHTML='';
   if(view==='home')renderHome(app);
   else if(view==='money')renderMoney(app);
@@ -451,7 +441,10 @@ function renderHome(app){
 
 function renderMoney(app){
   const k=monthKey(0); const T=totals(S.tx.filter(t=>t.date.startsWith(k))); const bal=cash();
-  const list=S.tx.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30);
+  const sortedTx = S.tx.slice().sort((a,b)=>b.date.localeCompare(a.date));
+  const paidTx = sortedTx.filter(t => t.status !== 'Planned');
+  const plannedTx = sortedTx.filter(t => t.status === 'Planned');
+  
   app.innerHTML=`
     <div class="grid">
       <div class="tile"><div class="k">Income</div><div class="v good">${eur(T.inn)}</div><div class="s">This month</div></div>
@@ -459,8 +452,10 @@ function renderMoney(app){
       <div class="tile"><div class="k">Left this month</div><div class="v ${T.inn-T.out<0?'bad':'good'}">${eur(T.inn-T.out)}</div><div class="s">Income minus expenses</div></div>
       <div class="tile"><div class="k">Total Balance</div><div class="v ${bal<0?'bad':'good'}">${eur(bal)}</div><div class="s">All-time carried forward</div></div>
     </div>
-    <div class="sec"><h2>Transactions <button class="btn sm p" onclick="openTxModal()">Add</button></h2>
-    ${list.length?list.map(t=>`<div class="row-item" onclick="openTxModal('${t.id}')"><div class="grow"><b>${esc(t.desc||t.cat)}</b><small>${esc(t.cat)} · ${fmtDate(t.date)}${t.status==='Planned'?' · Planned':''}</small></div><span style="font-weight:700;color:${t.type==='in'?'var(--good)':'var(--bad)'}">${t.type==='in'?'+':'-'}${money(t.amt,t.cur)}</span></div>`).join(''):'<div class="empty">No entries.</div>'}</div>`;
+    <div class="sec"><h2>Recent Transactions <button class="btn sm p" onclick="openTxModal()">Add</button></h2>
+    ${paidTx.length?paidTx.map(t=>`<div class="row-item" onclick="openTxModal('${t.id}')"><div class="grow"><b>${esc(t.desc||t.cat)}</b><small>${esc(t.cat)} · ${fmtDate(t.date)}</small></div><span style="font-weight:700;color:${t.type==='in'?'var(--good)':'var(--bad)'}">${t.type==='in'?'+':'-'}${money(t.amt,t.cur)}</span></div>`).join(''):'<div class="empty">No paid entries.</div>'}</div>
+    <div class="sec"><h2>Planned & Upcoming</h2>
+    ${plannedTx.length?plannedTx.map(t=>`<div class="row-item" onclick="openTxModal('${t.id}')"><div class="grow"><b>${esc(t.desc||t.cat)}</b><small>${esc(t.cat)} · ${fmtDate(t.date)}</small></div><span class="badge planned">PLANNED</span><span style="font-weight:700;color:${t.type==='in'?'var(--good)':'var(--bad)'}; margin-left:8px">${t.type==='in'?'+':'-'}${money(t.amt,t.cur)}</span></div>`).join(''):'<div class="empty">No planned items.</div>'}</div>`;
 }
 
 function renderBoard(b,app){
@@ -491,7 +486,6 @@ function cardHTML(c,b){
   return `<div class="card ${c.done?'done':''}" onclick="openCardModal('${c.id}')">${chips?`<div style="margin-bottom:4px">${chips}</div>`:''}<div class="ct">${esc(c.t)}</div>${body}${due?`<div class="cmeta" style="margin-top:4px">${due}</div>`:''}</div>`;
 }
 
-// ============ MODALS ============
 function modal(html){ const r=$('#modal-root'); r.innerHTML=`<div class="scrim" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="x" onclick="closeModal()">✕</button>${html}</div></div>`; }
 function closeModal(){ $('#modal-root').innerHTML=''; }
 function toast(m){ const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),1800); }
