@@ -3,35 +3,36 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Sharman's Project</title>
+<title>SharkBoard</title>
 <meta name="theme-color" content="#0b2a3f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-:root{--ink:#172b3a;--ink2:#44596b;--ink3:#7a8b99;--line:#dfe6ec;--paper:#fff;--list:#eef2f5;--accent:#0e8a8a;--accent-d:#0a6b6b;--warn:#c77700;--bad:#c23b3b;--good:#1f8a4c;--sh:0 1px 2px rgba(10,30,45,.18)}
+:root{--bg:#0b2a3f;--bg2:#1a4a6f;--ink:#172b3a;--ink2:#44596b;--ink3:#7a8b99;--line:#dfe6ec;--paper:#fff;--list:#eef2f5;--accent:#FFD700;--accent-d:#cca800;--warn:#c77700;--bad:#ff4444;--good:#00cc66;--sh:0 1px 2px rgba(10,30,45,.18)}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
-body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;color:var(--ink);font-size:14px;line-height:1.4;background:linear-gradient(135deg,#0b2a3f,#1a4a6f);background-attachment:fixed;overflow-x:hidden;padding-bottom:70px}
+body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;color:var(--ink);font-size:14px;line-height:1.4;background:linear-gradient(135deg,var(--bg),var(--bg2));background-attachment:fixed;overflow-x:hidden;padding-bottom:80px}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
-.top{display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(6,24,38,.55);backdrop-filter:blur(8px);color:#fff;position:sticky;top:0;z-index:20}
+.top{display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(6,24,38,.6);backdrop-filter:blur(8px);color:#fff;position:sticky;top:0;z-index:20}
 .brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px}
-.brand .logo{width:28px;height:28px;border-radius:8px;background:#fff;display:grid;place-items:center;color:#0b2a3f;font-size:16px}
+.brand .logo{width:28px;height:28px;border-radius:8px;background:var(--accent);display:grid;place-items:center;color:#0b2a3f;font-size:16px}
 .spacer{flex:1}
-.tbtn{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:8px;height:34px;min-width:34px;padding:0 10px;display:inline-flex;align-items:center;gap:6px}
-.tbtn:hover{background:rgba(255,255,255,.26)}
-.tabs{display:flex;gap:6px;padding:10px 14px 0;overflow-x:auto;flex:none;scrollbar-width:none}
+.tbtn{background:rgba(255,215,0,.2);border:1px solid var(--accent);color:var(--accent);border-radius:8px;height:34px;min-width:34px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.tbtn:hover{background:rgba(255,215,0,.3)}
+.tabs{display:flex;gap:6px;padding:10px 14px;overflow-x:auto;flex:none;scrollbar-width:none;background:rgba(0,0,0,.2)}
 .tabs::-webkit-scrollbar{display:none}
-.tab{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:8px;padding:7px 13px;white-space:nowrap;font-weight:600;font-size:13px;display:inline-flex;gap:6px;align-items:center}
-.tab:hover{background:rgba(255,255,255,.26)}
-.tab.on{background:#fff;color:var(--ink)}
-.tab .n{font-size:11px;background:rgba(0,0,0,.18);border-radius:10px;padding:0 6px;font-weight:700}
-.tab.on .n{background:var(--list);color:var(--ink2)}
+.tab{border:0;background:rgba(255,255,255,.1);color:#fff;border-radius:20px;padding:6px 14px;white-space:nowrap;font-weight:600;font-size:13px;display:inline-flex;gap:6px;align-items:center}
+.tab:hover{background:rgba(255,255,255,.2)}
+.tab.on{background:var(--accent);color:#000}
+.tab .n{font-size:10px;background:rgba(0,0,0,.2);border-radius:10px;padding:0 5px;font-weight:700}
+.tab.on .n{background:rgba(255,255,255,.3);color:#000}
 .container{padding:14px;max-width:1100px;margin:0 auto}
-.page{display:none}.page.active{display:block}
 .hello{color:#fff;margin:2px 0 14px}.hello h1{margin:0;font-size:22px}.hello p{margin:3px 0 0;opacity:.85}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:14px}
 .tile{background:var(--paper);border-radius:12px;padding:14px;box-shadow:var(--sh);text-align:left;border:0;display:block;width:100%}
 button.tile:hover{outline:2px solid var(--accent)}
-.tile .k{font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px}
-.tile .v{font-size:22px;font-weight:800;margin:4px 0 2px;font-variant-numeric:tabular-nums}
-.tile .s{font-size:12px;color:var(--ink2)}
+.tile .k{font-size:10px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px}
+.tile .v{font-size:20px;font-weight:800;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.tile .s{font-size:11px;color:var(--ink2)}
 .v.bad{color:var(--bad)}.v.good{color:var(--good)}
 .cols{display:grid;grid-template-columns:1fr;gap:12px}
 @media(min-width:768px){.cols{grid-template-columns:1fr 1fr}}
@@ -42,67 +43,60 @@ button.tile:hover{outline:2px solid var(--accent)}
 .row-item .grow{flex:1;min-width:0}.row-item .grow b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row-item .grow small{color:var(--ink3)}
 .empty{color:var(--ink3);padding:14px 4px;text-align:center}
-.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--ink2);background:var(--list);border-radius:6px;padding:2px 7px;font-weight:600}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--ink2);background:var(--list);border-radius:6px;padding:2px 6px;font-weight:600}
 .badge.late{background:var(--bad);color:#fff}.badge.soon{background:#fbe4b8;color:#6b4300}.badge.ok{background:#d6f0e0;color:#14673a}
 .badge.overdue{background:var(--bad);color:#fff;font-weight:700}
-.badge.grade{background:var(--good);color:#fff}
-.badge.current{background:#fbe4b8;color:#6b4300}
-.chip{font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px;color:#fff;line-height:16px;background:var(--accent);display:inline-block;margin-right:4px}
-.chip.core{background:#3b6fd1}.chip.elective{background:#7a5cc8}.chip.shift{background:#0e8a8a}.chip.app{background:#c77700}.chip.interview{background:#d1495b}.chip.loan{background:#c23b3b}.chip.family{background:#8a6d9e}.chip.credit{background:#0e8a8a}
-.bar{height:6px;background:var(--list);border-radius:4px;overflow:hidden;margin-top:6px}
-.bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
-.bar.green i{background:var(--good)}
-.amt{font-size:14px;font-weight:700;margin-top:4px;display:flex;justify-content:space-between;align-items:baseline}
-.amt small{font-weight:500;color:var(--ink3);font-size:11px}
-.fab{position:fixed;right:18px;bottom:80px;height:54px;border-radius:27px;border:0;background:#fff;color:var(--accent-d);box-shadow:0 6px 18px rgba(0,0,0,.35);padding:0 20px 0 16px;font-weight:800;display:flex;align-items:center;gap:8px;z-index:20}
-.fab:hover{background:var(--list)}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(6,24,38,.95);backdrop-filter:blur(8px);display:flex;justify-content:space-around;padding:8px 0 env(safe-area-inset-bottom,8px);z-index:30;border-top:1px solid rgba(255,255,255,.1)}
+.chip{font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px;color:#fff;line-height:16px;background:var(--accent);display:inline-block;margin-right:4px;color:#000}
+.chip.core{background:#3b6fd1;color:#fff}.chip.elective{background:#7a5cc8;color:#fff}.chip.shift{background:#0e8a8a;color:#fff}.chip.loan{background:var(--bad);color:#fff}
+.fab{position:fixed;right:18px;bottom:80px;height:54px;border-radius:27px;border:0;background:var(--accent);color:#000;box-shadow:0 6px 18px rgba(0,0,0,.35);padding:0 20px 0 16px;font-weight:800;display:flex;align-items:center;gap:8px;z-index:20;font-size:16px}
+.fab:hover{background:var(--accent-d)}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(6,24,38,.95);backdrop-filter:blur(8px);display:flex;justify-content:space-around;padding:8px 0 env(safe-area-inset-bottom,8px);z-index:30;border-top:1px solid rgba(255,215,0,.2)}
 .nav-item{background:none;border:0;color:rgba(255,255,255,.6);font-size:10px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 8px}
-.nav-item.on{color:#fff}.nav-item span{font-size:20px}
-.scrim{position:fixed;inset:0;background:rgba(8,20,30,.6);display:flex;align-items:center;justify-content:center;padding:12px;overflow-y:auto;z-index:50}
+.nav-item.on{color:var(--accent)}.nav-item span{font-size:20px}
+.scrim{position:fixed;inset:0;background:rgba(8,20,30,.8);display:flex;align-items:center;justify-content:center;padding:12px;overflow-y:auto;z-index:50}
 .modal{background:#f6f8fa;border-radius:14px;width:100%;max-width:560px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.4);position:relative;max-height:90vh;overflow-y:auto}
-.modal h2{margin:0 0 12px;font-size:18px}
+.modal h2{margin:0 0 12px;font-size:18px;color:var(--ink)}
 .modal .x{position:absolute;right:10px;top:10px;background:none;border:0;font-size:20px;color:var(--ink2);cursor:pointer}
 .f{margin:12px 0}.f>label{display:block;font-size:11px;font-weight:700;color:var(--ink2);margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
 .f input,.f select,.f textarea{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff}
 .f input:focus,.f select:focus,.f textarea:focus{outline:0;border-color:var(--accent)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .btn{border:0;border-radius:8px;padding:8px 14px;font-weight:700;background:var(--list);color:var(--ink)}
 .btn:hover{filter:brightness(.95)}
-.btn.p{background:var(--accent);color:#fff}.btn.p:hover{background:var(--accent-d)}
+.btn.p{background:var(--accent);color:#000}.btn.p:hover{background:var(--accent-d)}
 .btn.d{background:#fbe3e3;color:var(--bad)}
 .btn.sm{padding:5px 10px;font-size:13px}
 .foot{display:flex;gap:8px;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
-.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:20px;font-weight:600;z-index:90;box-shadow:0 6px 20px rgba(0,0,0,.35)}
-.board{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--accent);padding:9px 16px;border-radius:20px;font-weight:600;z-index:90;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+/* Kanban Board */
+.board{display:flex;overflow-x:auto;flex-wrap:nowrap;gap:12px;padding-bottom:10px;scroll-snap-type:x mandatory}
 .board::-webkit-scrollbar{height:6px}
 .board::-webkit-scrollbar-thumb{background:rgba(255,255,255,.3);border-radius:3px}
-.col{flex:0 0 260px;background:var(--list);border-radius:12px;padding:10px;scroll-snap-align:start;max-height:70vh;display:flex;flex-direction:column}
-.col h3{margin:0 0 8px;font-size:13px;color:var(--ink2);text-transform:uppercase;letter-spacing:.5px;display:flex;justify-content:space-between;align-items:center}
-.col h3 .cnt{background:var(--paper);padding:2px 8px;border-radius:10px;font-size:11px;color:var(--ink)}
+.col{flex:0 0 280px;background:rgba(255,255,255,.1);border-radius:12px;padding:12px;scroll-snap-align:start;max-height:70vh;display:flex;flex-direction:column;border:1px solid rgba(255,215,0,.1)}
+.col h3{margin:0 0 8px;font-size:13px;color:var(--accent);text-transform:uppercase;letter-spacing:.5px;display:flex;justify-content:space-between;align-items:center}
+.col h3 .cnt{background:rgba(255,255,255,.2);padding:2px 8px;border-radius:10px;font-size:11px;color:#fff}
 .cards{overflow-y:auto;flex:1;padding-right:4px}
 .cards::-webkit-scrollbar{width:4px}
-.cards::-webkit-scrollbar-thumb{background:#c0c8d0;border-radius:2px}
+.cards::-webkit-scrollbar-thumb{background:rgba(255,255,255,.3);border-radius:2px}
 .card{background:var(--paper);border-radius:9px;padding:9px 10px;box-shadow:var(--sh);cursor:pointer;margin-bottom:7px;border:2px solid transparent}
-.card:hover{border-color:rgba(14,138,138,.45)}
+.card:hover{border-color:var(--accent)}
 .card.done .ct{color:var(--ink3);text-decoration:line-through}
 .ct{font-weight:600;font-size:13px;line-height:1.3;margin-bottom:4px}
 .cmeta{display:flex;gap:4px;flex-wrap:wrap;align-items:center;font-size:11px;color:var(--ink3)}
-.addbtn{margin-top:8px;border:0;background:none;text-align:left;padding:6px;border-radius:8px;color:var(--ink2);font-weight:600;font-size:12px;width:100%}
-.addbtn:hover{background:rgba(0,0,0,.06)}
-@media(max-width:760px){.cols{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.tile .v{font-size:18px}.col{flex:0 0 82vw}}
+.addbtn{margin-top:8px;border:0;background:rgba(255,255,255,.1);text-align:left;padding:6px;border-radius:8px;color:var(--accent);font-weight:600;font-size:12px;width:100%}
+.addbtn:hover{background:rgba(255,255,255,.2)}
+@media(max-width:760px){.cols{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.tile .v{font-size:18px}.col{flex:0 0 85vw}}
 </style>
 </head>
 <body>
 <div class="top">
-  <div class="brand"><div class="logo">🦈</div><span>Sharman's Project</span></div>
+  <div class="brand"><div class="logo">🦈</div><span>SharkBoard</span></div>
   <div class="spacer"></div>
-  <button class="tbtn" onclick="showSettings()" title="Settings">⚙️</button>
+  <button class="tbtn" onclick="showSettings()" title="Settings">⚙️ Settings</button>
 </div>
 <div class="tabs" id="tabs"></div>
 <div class="container" id="app"></div>
-<button class="fab" onclick="openTxModal()">＋ Add money</button>
+<button class="fab" id="fab" onclick="openTxModal()">＋ Add Money</button>
 <div class="bottom-nav">
   <button class="nav-item on" onclick="go('home')" id="bn-home"><span>🏠</span>Home</button>
   <button class="nav-item" onclick="go('money')" id="bn-money"><span>💰</span>Money</button>
@@ -112,6 +106,10 @@ button.tile:hover{outline:2px solid var(--accent)}
 <div id="modal-root"></div>
 
 <script>
+// Inline PWA Manifest for "Add to Home Screen"
+const manifest = { name: "SharkBoard", short_name: "SharkBoard", start_url: ".", display: "standalone", background_color: "#0b2a3f", theme_color: "#0b2a3f", icons: [{src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦈</text></svg>", sizes: "100x100", type: "image/svg+xml"}] };
+const link = document.createElement('link'); link.rel = 'manifest'; link.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest)); document.head.appendChild(link);
+
 // ============ FULL REAL DATA ============
 const SEED = {
   settings: {rate:142.775, opening:0, moveDate:"2026-12-07", workLimit:140, name:"Sharman", payDay:15},
@@ -125,10 +123,9 @@ const SEED = {
     {id:"soest", name:"Studies: Soest", kind:"course", lists:[{id:"soest_0",name:"Semester 1"},{id:"soest_1",name:"Semester 2"},{id:"soest_2",name:"Semester 3"},{id:"soest_3",name:"Semester 4"},{id:"soest_4",name:"Semester 5"},{id:"soest_5",name:"Semester 6"},{id:"soest_6",name:"Semester 7"}]},
     {id:"ouk", name:"Studies: OUK", kind:"course", lists:[{id:"ouk_0",name:"Yr1 Sem1"},{id:"ouk_1",name:"Yr1 Sem2"},{id:"ouk_2",name:"Yr2 Sem1"},{id:"ouk_3",name:"Yr2 Sem2"},{id:"ouk_4",name:"Yr3 Sem1"},{id:"ouk_5",name:"Yr3 Sem2"},{id:"ouk_6",name:"Yr3 Sem3"},{id:"ouk_7",name:"Yr4 Sem1"},{id:"ouk_8",name:"Yr4 Sem2"}]},
     {id:"books", name:"Books", kind:"book", lists:[{id:"books_0",name:"To buy"},{id:"books_1",name:"Reading"},{id:"books_2",name:"Finished"}]},
-    {id:"fun", name:"Entertainment", kind:"fun", lists:[{id:"fun_0",name:"Podcasts"},{id:"fun_1",name:"Games"},{id:"fun_2",name:"Watch & listen later"},{id:"fun_3",name:"Music this week"},{id:"fun_4",name:"Movies & series"}]}
+    {id:"fun", name:"Entertainment", kind:"fun", lists:[{id:"fun_0",name:"Podcasts"},{id:"fun_1",name:"Games"},{id:"fun_2",name:"Watch later"},{id:"fun_3",name:"Music this week"},{id:"fun_4",name:"Movies & series"}]}
   ],
   cards: [
-    // PRIORITIES
     {id:"c1",b:"prio",l:"prio_1",t:"Secure suitable housing before the end of November 2026",due:"2026-12-05",labels:["Housing"],cl:[],done:false,f:{}},
     {id:"c2",b:"prio",l:"prio_1",t:"Follow up on WG-Gesucht messages and housing applications",labels:["Housing"],cl:[],done:false,f:{}},
     {id:"c3",b:"prio",l:"prio_1",t:"Coordinate housing locations with Amazon jobs and university commuting",labels:["Housing"],cl:[],done:false,f:{}},
@@ -141,7 +138,6 @@ const SEED = {
     {id:"c193",b:"prio",l:"prio_2",t:"Visit the house in Meden for a viewing",due:"2026-11-28",labels:["Housing"],cl:[],done:true,f:{}},
     {id:"c194",b:"prio",l:"prio_0",t:"Return the book to the library",due:"2026-12-11",labels:["Errands"],cl:[],done:false,f:{}},
     {id:"c1237u8a",b:"prio",l:"prio_0",t:"Take photos of last page of each chapter of Laudon's book and print",due:"2026-12-05",labels:["Studies"],cl:[],done:false,f:{}},
-    // DEBTS
     {id:"c10",b:"debts",l:"debts_0",t:"Shilla",labels:["Other loan"],cl:[],done:false,f:{amount:35000,cur:"KES",extra:0,pays:[]}},
     {id:"c11",b:"debts",l:"debts_0",t:"Edu",labels:["Other loan"],cl:[],done:false,f:{amount:45500,cur:"KES",extra:0,pays:[]}},
     {id:"c12",b:"debts",l:"debts_0",t:"Chapeo",labels:["Other loan"],cl:[],done:false,f:{amount:24680,cur:"KES",extra:0,pays:[]}},
@@ -155,21 +151,19 @@ const SEED = {
     {id:"c20",b:"debts",l:"debts_0",t:"Klarna (phone)",d:"Phone 299.99 plus 6.99 extension",due:"2027-01-05",labels:["Credit / BNPL"],cl:[],done:false,f:{amount:306.98,cur:"EUR",extra:0,pays:[]}},
     {id:"c21",b:"debts",l:"debts_1",t:"Klarna (phone cover)",due:"2026-12-05",labels:["Credit / BNPL"],cl:[],done:true,f:{amount:10.95,cur:"EUR",extra:0,pays:[{date:"2026-11-10",amt:10.95}]}},
     {id:"c22",b:"debts",l:"debts_0",t:"Sister (move money)",labels:["Family loan"],cl:[],done:false,f:{amount:450,cur:"EUR",extra:0,pays:[]}},
-    // GOALS
     {id:"c23",b:"goals",l:"goals_0",t:"Phone",d:"Bought: Motorola Edge 70 Fusion, 299.99 EUR",labels:["High"],cl:[],done:false,f:{target:300,saved:0}},
     {id:"c24",b:"goals",l:"goals_0",t:"Move fund",d:"Account: N26 Space",due:"2026-12-05",labels:["High"],cl:[],done:false,f:{target:1000,saved:400}},
     {id:"c25",b:"goals",l:"goals_0",t:"Südwestfalen semester fee (January)",d:"Account: Targobank. Winter 2026/27 was 339.80 EUR.",due:"2027-01-31",labels:["High"],cl:[],done:false,f:{target:340,saved:0}},
     {id:"c26",b:"goals",l:"goals_0",t:"OUK year 2 fees (one semester)",d:"Account: Wise. KSh 7,900 to register, each semester is KSh 39,500.",due:"2027-01-01",labels:["Medium"],cl:[],done:false,f:{target:273,saved:0}},
     {id:"c27",b:"goals",l:"goals_0",t:"Emergency savings",d:"Account: Targobank",labels:["High"],cl:[],done:false,f:{target:200,saved:0}},
     {id:"c28",b:"goals",l:"goals_0",t:"Education expenses",d:"Account: N26",labels:["Medium"],cl:[],done:false,f:{target:150,saved:0}},
-    // JOBS
-    {id:"c29",b:"jobs",l:"jobs_4",t:"GLS Bornheim",d:"First shift 10:15-15:00. About 10 EUR taken for vest and hat. Paid to N26.",due:"2026-10-26",labels:["Shift"],cl:[],done:true,f:{jtype:"Shift",wage:15.33,hours:4.75,paid:1,acct:"N26"}},
+    {id:"c29",b:"jobs",l:"jobs_4",t:"GLS Bornheim",d:"First shift 10:15-15:00. About 10 EUR taken for vest and hat.",due:"2026-10-26",labels:["Shift"],cl:[],done:true,f:{jtype:"Shift",wage:15.33,hours:4.75,paid:1,acct:"Wise"}},
     {id:"c30",b:"jobs",l:"jobs_4",t:"GLS Bornheim",d:"10:00 to 15:00. Paid to N26.",due:"2026-11-02",labels:["Shift"],cl:[],done:true,f:{jtype:"Shift",wage:15.33,hours:5,paid:0}},
     {id:"c31",b:"jobs",l:"jobs_4",t:"GLS Bornheim",d:"10:00 to 15:00. Paid to N26.",due:"2026-11-03",labels:["Shift"],cl:[],done:true,f:{jtype:"Shift",wage:15.33,hours:5,paid:0}},
     {id:"c32",b:"jobs",l:"jobs_4",t:"GLS Bornheim",d:"10:00 to 15:00. Paid to N26.",due:"2026-11-05",labels:["Shift"],cl:[],done:true,f:{jtype:"Shift",wage:15.33,hours:5,paid:0}},
     {id:"c33",b:"jobs",l:"jobs_4",t:"GLS Bornheim",d:"10:00 to 15:00. Paid to N26.",due:"2026-11-06",labels:["Shift"],cl:[],done:true,f:{jtype:"Shift",wage:15.33,hours:5,paid:0}},
     {id:"c37",b:"jobs",l:"jobs_4",t:"GLS Bornheim",d:"10:00 to 15:00. Paid to N26.",due:"2026-11-13",labels:["Shift"],cl:[],done:true,f:{jtype:"Shift",wage:15.33,hours:5,paid:0}},
-    {id:"c195",b:"jobs",l:"jobs_4",t:"G3 (Spring Valley)",d:"Started late: 11:30 to 19:30 (8 h). Planned start was 11:00.",due:"2026-11-24",labels:["Shift"],cl:[],done:true,f:{jtype:"Shift",wage:15.5,hours:8,paid:0}},
+    {id:"c195",b:"jobs",l:"jobs_4",t:"G3 (Spring Valley)",d:"Started late: 11:30 to 19:30 (8 h).",due:"2026-11-24",labels:["Shift"],cl:[],done:true,f:{jtype:"Shift",wage:15.5,hours:8,paid:0}},
     {id:"c196",b:"jobs",l:"jobs_4",t:"G3 (Spring Valley)",d:"11:00 to 19:30 (8.5 h).",due:"2026-11-27",labels:["Shift"],cl:[],done:true,f:{jtype:"Shift",wage:15.5,hours:8.5,paid:0}},
     {id:"c1210ezi",b:"jobs",l:"jobs_4",t:"Spring Valley",due:"2026-11-30",labels:["Shift"],cl:[],done:true,f:{jtype:"Shift",wage:15.5,hours:8,paid:0}},
     {id:"c1209pj4",b:"jobs",l:"jobs_4",t:"Spring Valley",due:"2026-12-03",labels:["Shift"],cl:[],done:true,f:{jtype:"Shift",wage:15.7,hours:8,paid:0}},
@@ -178,7 +172,6 @@ const SEED = {
     {id:"c36",b:"jobs",l:"jobs_0",t:"DHL (Euskirchen)",d:"Warehouse shift 17:00-21:00. Not confirmed yet.",labels:["Shift"],cl:[],done:false,f:{jtype:"Shift",wage:17.2,hours:4,paid:0}},
     {id:"c38",b:"jobs",l:"jobs_1",t:"Netto Marken-Discount (Hamm)",d:"Part-time 20h/week. Application sent.",labels:["Application"],cl:[],done:false,f:{jtype:"Application",wage:0,hours:0,paid:0}},
     {id:"c39",b:"jobs",l:"jobs_1",t:"Amazon (Paderborn)",d:"Warehouse. You will call to enquire.",labels:["Application"],cl:[],done:false,f:{jtype:"Application",wage:0,hours:0,paid:0}},
-    // BILLS
     {id:"c40",b:"bills",l:"bills_0",t:"OUK semester starts: registration fee",due:"2027-01-01",labels:["Bill"],cl:[],done:false,f:{amount:7900,cur:"KES"}},
     {id:"c41",b:"bills",l:"bills_0",t:"Target date to move out of Brühl",due:"2026-12-05",labels:["Reminder"],cl:[],done:false,f:{amount:0,cur:"EUR"}},
     {id:"c42",b:"bills",l:"bills_0",t:"Visa valid until",due:"2027-09-13",labels:["Document deadline"],cl:[],done:false,f:{amount:0,cur:"EUR"}},
@@ -187,7 +180,6 @@ const SEED = {
     {id:"c45",b:"bills",l:"bills_0",t:"Klarna: phone due",due:"2027-01-05",labels:["Bill"],cl:[],done:false,f:{amount:306.98,cur:"EUR"}},
     {id:"c46",b:"bills",l:"bills_0",t:"Foreigners' office: residence permit documents",d:"No date yet.",labels:["Document deadline"],cl:[],done:false,f:{}},
     {id:"c47",b:"bills",l:"bills_0",t:"Move into the Hamm room",d:"Rent 300 EUR first month, deposit 150 EUR.",due:"2026-12-05",labels:["Housing"],cl:[],done:false,f:{}},
-    // MOVING
     {id:"c48",b:"move",l:"move_0",t:"Wohnungsgeberbestätigung (from the landlord)",d:"Needed for: Anmeldung at the new address",labels:["Document"],cl:[],done:false,f:{}},
     {id:"c49",b:"move",l:"move_0",t:"Rental contract",d:"Needed for: Deposit and Anmeldung",labels:["Document"],cl:[],done:false,f:{}},
     {id:"c50",b:"move",l:"move_0",t:"Anmeldung at the new town hall",d:"Within 14 days of moving in",labels:["Document"],cl:[],done:false,f:{}},
@@ -222,7 +214,6 @@ const SEED = {
     {id:"c79",b:"move",l:"move_2",t:"Manchester City account",labels:["Address"],cl:[],done:false,f:{}},
     {id:"c80",b:"move",l:"move_2",t:"MediaMarkt",labels:["Address"],cl:[],done:false,f:{}},
     {id:"c81",b:"move",l:"move_2",t:"Klarna",labels:["Address"],cl:[],done:false,f:{}},
-    // SOEST (40 courses)
     {id:"c82",b:"soest",l:"soest_0",t:"International English Communication and Self-Management",labels:["Core"],cl:[],done:false,f:{status:"Current"}},
     {id:"c83",b:"soest",l:"soest_0",t:"Business Administration I",labels:["Core"],cl:[],done:false,f:{status:"Current"}},
     {id:"c84",b:"soest",l:"soest_0",t:"Financial Accounting",labels:["Core"],cl:[],done:false,f:{status:"Current"}},
@@ -263,7 +254,6 @@ const SEED = {
     {id:"c119",b:"soest",l:"soest_6",t:"BA / IT Elective",labels:["Elective"],cl:[],done:false,f:{status:"Planned"}},
     {id:"c120",b:"soest",l:"soest_6",t:"BA / IT Elective",labels:["Elective"],cl:[],done:false,f:{status:"Planned"}},
     {id:"c121",b:"soest",l:"soest_6",t:"Final Thesis + Colloquium",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
-    // OUK (41 units)
     {id:"c122",b:"ouk",l:"ouk_0",t:"CSC 101 Introduction to Computing",labels:["Core"],cl:[],done:true,f:{status:"Passed",grade:"D"}},
     {id:"c123",b:"ouk",l:"ouk_0",t:"CSF 101 Digital Markets Infrastructure",labels:["Core"],cl:[],done:true,f:{status:"Passed",grade:"C"}},
     {id:"c124",b:"ouk",l:"ouk_0",t:"CSF 123 Physics for Computing",labels:["Core"],cl:[],done:true,f:{status:"Passed",grade:"C"}},
@@ -305,10 +295,8 @@ const SEED = {
     {id:"c160",b:"ouk",l:"ouk_8",t:"CSF 422 Advanced Information Security Management",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
     {id:"c161",b:"ouk",l:"ouk_8",t:"CSF 424 Emerging Cybersecurity Technologies and Digital Forensic Boot Camps",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
     {id:"c162",b:"ouk",l:"ouk_8",t:"CSF 428 Network Design, Implementation and Management",labels:["Core"],cl:[],done:false,f:{status:"Planned"}},
-    // BOOKS
     {id:"c163",b:"books",l:"books_1",t:"Grit",labels:["Psychology"],cl:[],done:false,f:{author:"Angela Duckworth"}},
     {id:"c122862d",b:"books",l:"books_0",t:"German Dictionary",labels:[],cl:[],done:false,f:{}},
-    // ENTERTAINMENT
     {id:"c1202ntf",b:"fun",l:"fun_0",t:"The mics are open",labels:["Podcast"],cl:[],done:false,f:{budget:3,sessions:[{date:"2026-11-25",min:100}]}},
     {id:"c1203ink",b:"fun",l:"fun_0",t:"Mic Cheque",labels:["Podcast"],cl:[],done:false,f:{budget:3,sessions:[{date:"2026-11-29",min:120},{date:"2026-12-02",min:155}]}},
     {id:"c197",b:"fun",l:"fun_1",t:"PUBG",labels:["Game"],cl:[],done:false,f:{budget:0,sessions:[]}},
@@ -403,7 +391,7 @@ let saveT;
 function save(){ clearTimeout(saveT); saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},120); }
 function load(){ try{const r=localStorage.getItem(KEY); if(r)S=JSON.parse(r)}catch(e){} if(!S)S=JSON.parse(JSON.stringify(SEED)); }
 
-function cash(){ let c=+S.settings.opening||0; for(const t of S.tx){ if(t.status!=='Paid')continue; const e=toEUR(t.amt,t.cur); c+=t.type==='in'?e:-e; } return c; }
+function cash(){ let c=+S.settings.opening||0; for(const t of S.tx){ if(t.status==='Paid')continue; const e=toEUR(t.amt,t.cur); c+=t.type==='in'?e:-e; } return c; }
 function debtTotals(){ let eurLeft=0,open=0; for(const c of cardsOf('debts')){ const l=debtLeft(c); eurLeft+=toEUR(l,c.f.cur); if(l>0)open++; } return {eurLeft,open}; }
 function monthKey(off=0){ const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()+off); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
 function monthTx(off){ const k=monthKey(off); return S.tx.filter(t=>t.date.startsWith(k)); }
@@ -414,11 +402,19 @@ function getFunStats(){ const mus=cardsOf('fun','fun_3'); const mov=cardsOf('fun
 // ============ RENDER ============
 function go(v){ view=v; render(); }
 function render(){
-  const tabs=[['home','Home'],['money','Money'],...S.boards.map(b=>[b.id,b.name])];
+  // Top Nav (Excluding bottom nav items)
+  const bottomNavItems = ['home', 'money', 'debts', 'jobs'];
+  const topTabs = S.boards.filter(b => !bottomNavItems.includes(b.id)).map(b => [b.id, b.name]);
   const openCount=b=>cardsOf(b).filter(c=>!c.done).length;
-  $('#tabs').innerHTML=tabs.map(([id,n])=>`<button class="tab ${view===id?'on':''}" onclick="go('${id}')">${esc(n)}${B(id)?`<span class="n">${openCount(id)}</span>`:''}</button>`).join('');
+  $('#tabs').innerHTML=topTabs.map(([id,n])=>`<button class="tab ${view===id?'on':''}" onclick="go('${id}')">${esc(n)}<span class="n">${openCount(id)}</span></button>`).join('');
+  
+  // Bottom Nav Active State
   document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('on'));
   const bn=$('#bn-'+view); if(bn)bn.classList.add('on');
+  
+  // FAB Visibility (Only on Home and Money)
+  $('#fab').style.display = (view === 'home' || view === 'money') ? 'flex' : 'none';
+
   const app=$('#app'); app.innerHTML='';
   if(view==='home')renderHome(app);
   else if(view==='money')renderMoney(app);
@@ -431,8 +427,8 @@ function renderHome(app){
   const courses=cardsOf('soest'); const cp=courses.filter(c=>c.done).length;
   const oku=cardsOf('ouk'); const op=oku.filter(c=>c.done).length;
   const daysMove=dayDiff(S.settings.moveDate);
-  const upcoming=S.cards.filter(c=>c.due&&!c.done&&c.b!=='soest'&&c.b!=='ouk'&&dayDiff(c.due)<=45).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,12);
   const upShifts=cardsOf('jobs').filter(c=>c.f.jtype==='Shift'&&!c.done&&c.due).sort((a,b)=>a.due.localeCompare(b.due));
+  const upcoming=S.cards.filter(c=>c.due&&!c.done&&c.b!=='soest'&&c.b!=='ouk'&&dayDiff(c.due)<=45).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,12);
   const tile=(k,v,s,go,cls='')=>`<button class="tile" onclick="go('${go}')"><div class="k">${k}</div><div class="v ${cls}">${v}</div><div class="s">${s}</div></button>`;
   app.innerHTML=`
     <div class="hello"><h1>Good day, ${esc(S.settings.name)}</h1><p>${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p></div>
@@ -478,19 +474,19 @@ function renderBoard(b,app){
 function cardHTML(c,b){
   const k=b.kind,f=c.f; let body='';
   if(k==='debt'){const left=debtLeft(c),tot=(+f.amount||0)+(+f.extra||0),p=tot?(tot-left)/tot*100:0;
-    body=`<div class="amt"><span>${left>0?money(left,f.cur):'Cleared'}</span><small>${f.cur!=='EUR'&&left>0?'≈ '+eur(toEUR(left,f.cur)):''}</small></div><div class="bar ${left<=0?'green':''}"><i style="width:${p}%"></i></div>`;}
+    body=`<div class="amt"><span>${left>0?money(left,f.cur):'Cleared'}</span><small>${f.cur!=='EUR'&&left>0?'≈ '+eur(toEUR(left,f.cur)):''}</small></div><div class="bar ${left<=0?'green':''}" style="height:6px;background:var(--list);border-radius:4px;overflow:hidden;margin-top:6px"><i style="width:${p}%;height:100%;background:var(--accent);display:block"></i></div>`;}
   if(k==='goal'){const p=f.target?Math.min(100,(+f.saved||0)/f.target*100):0;
-    body=`<div class="amt"><span>${eur(+f.saved||0)}</span><small>of ${f.target?eur(f.target):'no target'}</small></div><div class="bar ${p>=100?'green':''}"><i style="width:${p}%"></i></div>`;}
+    body=`<div class="amt"><span>${eur(+f.saved||0)}</span><small>of ${f.target?eur(f.target):'no target'}</small></div><div class="bar ${p>=100?'green':''}" style="height:6px;background:var(--list);border-radius:4px;overflow:hidden;margin-top:6px"><i style="width:${p}%;height:100%;background:var(--accent);display:block"></i></div>`;}
   if(k==='job'&&f.jtype==='Shift'){const est=Math.round(((+f.hours||0)*(+f.wage||0))*100)/100;
     body=`<div class="cmeta">${f.hours?`<span class="chip shift">${f.hours}h</span>`:''}${f.wage?`<span class="chip shift">€${f.wage}/h</span>`:''}${est?`<span class="badge ok">≈ ${eur(est)}</span>`:''}</div>`;}
   if(k==='bill'&&f.amount){body=`<div class="amt"><span>${money(f.amount,f.cur)}</span><small>${f.cur!=='EUR'?'≈ '+eur(toEUR(f.amount,f.cur)):''}</small></div>`;}
   if(k==='fun'){const bud=(+f.budget||0)*60;const sess=(f.sessions||[]);const m=sess.reduce((a,s)=>a+(+s.min||0),0);
-    if(bud)body=`<div class="amt"><span>${m} min</span><small>of ${f.budget}h budget</small></div><div class="bar"><i style="width:${Math.min(100,m/bud*100)}%"></i></div>`;
+    if(bud)body=`<div class="amt"><span>${m} min</span><small>of ${f.budget}h budget</small></div><div class="bar" style="height:6px;background:var(--list);border-radius:4px;overflow:hidden;margin-top:6px"><i style="width:${Math.min(100,m/bud*100)}%;height:100%;background:var(--accent);display:block"></i></div>`;
     if(f.fstatus)body+=`<div class="cmeta"><span class="chip">${esc(f.fstatus)}</span>${f.platform?`<span class="badge">${esc(f.platform)}</span>`:''}${f.season?`<span class="badge">S${f.season}E${f.episode}</span>`:''}</div>`;
     if(f.artist)body+=`<div class="cmeta"><span class="badge">${esc(f.artist)}</span></div>`;}
-  if(k==='course'){body=`<div class="cmeta">${f.status==='Current'?'<span class="chip">Current</span>':''}${f.status==='Passed'?'<span class="chip" style="background:var(--good)">Passed</span>':''}${f.grade?`<span class="badge grade">Grade ${esc(f.grade)}</span>`:''}</div>`;}
+  if(k==='course'){body=`<div class="cmeta">${f.status==='Current'?'<span class="chip">Current</span>':''}${f.status==='Passed'?'<span class="chip" style="background:var(--good)">Passed</span>':''}${f.grade?`<span class="badge" style="background:var(--good);color:#fff">Grade ${esc(f.grade)}</span>`:''}</div>`;}
   if(k==='book'&&f.author){body=`<div class="cmeta"><span class="badge">${esc(f.author)}</span></div>`;}
-  const chips=(c.labels||[]).map(l=>{let cls='';if(l==='Core')cls='core';if(l==='Elective')cls='elective';if(l==='Shift')cls='shift';if(l==='Application')cls='app';if(l==='Interview')cls='interview';if(l==='Other loan')cls='loan';if(l==='Family loan')cls='family';if(l==='Credit / BNPL')cls='credit';return `<span class="chip ${cls}">${esc(l)}</span>`}).join('');
+  const chips=(c.labels||[]).map(l=>{let cls='';if(l==='Core')cls='core';if(l==='Elective')cls='elective';if(l==='Shift')cls='shift';if(l==='Other loan'||l==='Family loan')cls='loan';return `<span class="chip ${cls}">${esc(l)}</span>`}).join('');
   const due=c.due?`<span class="badge ${c.done?'':dayDiff(c.due)<0?'overdue':dayDiff(c.due)<=3?'soon':''}">${c.done?fmtShort(c.due):(dayDiff(c.due)<0?(-dayDiff(c.due))+'d overdue':dayDiff(c.due)===0?'Today':dayDiff(c.due)===1?'Tomorrow':fmtShort(c.due))}</span>`:'';
   return `<div class="card ${c.done?'done':''}" onclick="openCardModal('${c.id}')">${chips?`<div style="margin-bottom:4px">${chips}</div>`:''}<div class="ct">${esc(c.t)}</div>${body}${due?`<div class="cmeta" style="margin-top:4px">${due}</div>`:''}</div>`;
 }
@@ -541,16 +537,15 @@ function saveCard(bid,id){
   const listObj=b.lists.find(x=>x.id===l);
   let card;
   if(id){card=S.cards.find(c=>c.id===id);}
-  else{card={id:uid('c'),b:bid,l:t?'':''};S.cards.push(card);}
+  else{card={id:uid('c'),b:bid,l:l};S.cards.push(card);}
   card.t=t; card.l=l; card.due=due; card.labels=labels; card.cl=card.cl||[]; card.f=card.f||{};
   card.done=!!listObj.done;
   if(b.kind==='debt'){card.f.amount=+document.getElementById('f_amount').value||0;card.f.cur=document.getElementById('f_cur').value;card.f.extra=+document.getElementById('f_extra').value||0;card.f.pays=card.f.pays||[];card.d=document.getElementById('f_d').value;}
   if(b.kind==='goal'){card.f.target=+document.getElementById('f_target').value||0;card.f.saved=+document.getElementById('f_saved').value||0;card.d=document.getElementById('f_d').value;}
   if(b.kind==='job'){card.f.jtype=document.getElementById('f_jtype').value;card.f.wage=+document.getElementById('f_wage').value||0;card.f.hours=+document.getElementById('f_hours').value||0;card.d=document.getElementById('f_d').value;card.f.paid=card.f.paid||0;
-    // Auto-create linked planned wage tx (deduped by src)
     if(card.f.jtype==='Shift'&&card.f.hours&&card.f.wage){
       const est=Math.round(card.f.hours*card.f.wage*100)/100;
-      const payMonth=new Date(card.due||today());payMonth.setMonth(payMonth.getMonth()+S.settings.payLag);payMonth.setDate(S.settings.payDay);
+      const payMonth=new Date(card.due||today());payMonth.setMonth(payMonth.getMonth()+1);payMonth.setDate(S.settings.payDay);
       const payDate=payMonth.getFullYear()+'-'+String(payMonth.getMonth()+1).padStart(2,'0')+'-'+String(S.settings.payDay).padStart(2,'0');
       let linked=S.tx.find(x=>x.src===card.id);
       if(!linked){linked={id:uid('t'),src:card.id,date:payDate,type:'in',cat:'Wages',desc:`${card.t} wages`,amt:est,cur:'EUR',status:'Planned',method:''};S.tx.push(linked);}
