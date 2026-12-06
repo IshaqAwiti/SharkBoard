@@ -83,8 +83,6 @@ button.tile:hover{outline:2px solid var(--accent)}
 .cmeta{display:flex;gap:4px;flex-wrap:wrap;align-items:center;font-size:11px;color:var(--ink3)}
 .addbtn{margin-top:8px;border:0;background:rgba(255,255,255,.1);text-align:left;padding:6px;border-radius:8px;color:var(--accent);font-weight:600;font-size:12px;width:100%}
 .addbtn:hover{background:rgba(255,255,255,.2)}
-
-/* New Money Modal Styles */
 .toggle-group{display:flex;background:var(--list);border-radius:8px;padding:4px;margin-bottom:15px}
 .toggle-btn{flex:1;border:0;background:transparent;padding:8px;border-radius:6px;font-weight:600;color:var(--ink2);cursor:pointer}
 .toggle-btn.active{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
@@ -117,12 +115,12 @@ button.tile:hover{outline:2px solid var(--accent)}
 <div id="modal-root"></div>
 
 <script>
-// ============ SEED DATA (From your latest backup) ============
 const SEED = {
   "v": 3,
   "settings": {
     "rate": 142.775, "opening": 0, "moveDate": "2026-12-07", "workLimit": 140, "name": "SharkMan", "payDay": 15, "payLag": 1,
-    "cats": [{"n":"Helping","t":"in"},{"n":"Groceries","t":"out"},{"n":"Gift","t":"out"}]
+    "cats": [{"n":"Helping","t":"in"},{"n":"Groceries","t":"out"},{"n":"Gift","t":"out"}],
+    "soberDate": "2026-09-16"
   },
   "boards": [
     {"id":"prio","name":"Priorities","kind":"task","lists":[{"id":"prio_0","name":"To do"},{"id":"prio_1","name":"In progress"},{"id":"prio_2","name":"Done"}]},
@@ -137,7 +135,7 @@ const SEED = {
     {"id":"fun","name":"Entertainment","kind":"fun","lists":[{"id":"fun_0","name":"Podcasts"},{"id":"fun_1","name":"Games"},{"id":"fun_2","name":"Watch later"},{"id":"fun_3","name":"Music this week"},{"id":"fun_4","name":"Movies & series"}]}
   ],
   "cards": [
-    {"id":"c1","b":"prio","l":"prio_1","t":"Secure suitable housing before the end of November 2026","due":"2026-12-05","labels":["Housing"],"cl":[],"done":false,"f":{}},
+    {"id":"c1","b":"prio","l":"prio_1","t":"Secure suitable housing before the end of November 2026","due":"2026-12-15","labels":["Housing"],"cl":[],"done":false,"f":{}},
     {"id":"c2","b":"prio","l":"prio_1","t":"Follow up on WG-Gesucht messages and housing applications","labels":["Housing"],"cl":[],"done":false,"f":{}},
     {"id":"c3","b":"prio","l":"prio_1","t":"Coordinate housing locations with potential Amazon job opportunities and university commuting","labels":["Housing"],"cl":[],"done":false,"f":{}},
     {"id":"c4","b":"prio","l":"prio_0","t":"Prepare for relocation from Brühl","labels":["Housing"],"cl":[],"done":false,"f":{}},
@@ -148,7 +146,7 @@ const SEED = {
     {"id":"c9","b":"prio","l":"prio_1","t":"Waiting to hear back from DHL","labels":["Career"],"cl":[],"done":false,"f":{}},
     {"id":"c193","b":"prio","l":"prio_2","t":"Visit the house in Meden for a viewing","due":"2026-11-28","labels":["Housing"],"cl":[],"done":true,"f":{}},
     {"id":"c194","b":"prio","l":"prio_0","t":"Return the book to the library","due":"2026-12-11","labels":["Errands"],"cl":[],"done":false,"f":{}},
-    {"id":"c1237u8a","b":"prio","l":"prio_0","t":"Take photos of last page of each chapter of Laudon's book and print","due":"2026-12-05","labels":["Studies"],"cl":[],"done":false,"f":{}},
+    {"id":"c1237u8a","b":"prio","l":"prio_2","t":"Take photos of the last past of each chapter of Laudons booksl and print.","due":"2026-12-05","labels":[],"cl":[],"done":true,"f":{}},
     {"id":"c10","b":"debts","l":"debts_0","t":"Shilla","labels":["Other loan"],"cl":[],"done":false,"f":{"amount":35000,"cur":"KES","extra":0,"pays":[]}},
     {"id":"c11","b":"debts","l":"debts_0","t":"Edu","labels":["Other loan"],"cl":[],"done":false,"f":{"amount":45500,"cur":"KES","extra":0,"pays":[]}},
     {"id":"c12","b":"debts","l":"debts_0","t":"Chapeo","labels":["Other loan"],"cl":[],"done":false,"f":{"amount":24680,"cur":"KES","extra":0,"pays":[]}},
@@ -156,67 +154,60 @@ const SEED = {
     {"id":"c14","b":"debts","l":"debts_0","t":"Hustler","labels":["Other loan"],"cl":[],"done":false,"f":{"amount":872,"cur":"KES","extra":0,"pays":[]}},
     {"id":"c15","b":"debts","l":"debts_0","t":"Tala","labels":["Other loan"],"cl":[],"done":false,"f":{"amount":1478,"cur":"KES","extra":0,"pays":[]}},
     {"id":"c16","b":"debts","l":"debts_0","t":"I&M","d":"Balance before the KSh 734 payment. It is now 11,900.","labels":["Other loan"],"cl":[],"done":false,"f":{"amount":12634,"cur":"KES","extra":0,"pays":[{"date":"2026-10-31","amt":734}]}},
-    {"id":"c17","b":"debts","l":"debts_0","t":"Sister","labels":["Family loan"],"cl":[],"done":false,"f":{"amount":2095,"cur":"EUR","extra":0,"pays":[]}},
     {"id":"c18","b":"debts","l":"debts_0","t":"Edna (sister)","labels":["Family loan"],"cl":[],"done":false,"f":{"amount":4000,"cur":"KES","extra":0,"pays":[]}},
-    {"id":"c19","b":"debts","l":"debts_0","t":"Sister (health insurance)","d":"Health insurance paid by your sister (289.94 + 14.50)","labels":["Family loan"],"cl":[],"done":false,"f":{"amount":304.44,"cur":"EUR","extra":0,"pays":[]}},
+    {"id":"c17","b":"debts","l":"debts_0","t":"Sister","labels":["Family loan"],"cl":[],"done":false,"f":{"amount":2095,"cur":"EUR","extra":0,"pays":[]}},
     {"id":"c20","b":"debts","l":"debts_0","t":"Klarna (phone)","d":"Phone 299.99 plus 6.99 extension","due":"2027-01-05","labels":["Credit / BNPL"],"cl":[],"done":false,"f":{"amount":306.98,"cur":"EUR","extra":0,"pays":[]}},
     {"id":"c21","b":"debts","l":"debts_1","t":"Klarna (phone cover)","due":"2026-12-05","labels":["Credit / BNPL"],"cl":[],"done":true,"f":{"amount":10.95,"cur":"EUR","extra":0,"pays":[{"date":"2026-11-10","amt":10.95}]}},
-    {"id":"c22","b":"debts","l":"debts_0","t":"Sister (move money)","labels":["Family loan"],"cl":[],"done":false,"f":{"amount":450,"cur":"EUR","extra":0,"pays":[]}},
-    {"id":"c23","b":"goals","l":"goals_0","t":"Phone","d":"Bought: Motorola Edge 70 Fusion, 299.99 EUR","labels":["High"],"cl":[],"done":false,"f":{"target":300,"saved":0}},
-    {"id":"c24","b":"goals","l":"goals_0","t":"Move fund","d":"Account: N26 Space","due":"2026-12-05","labels":["High"],"cl":[],"done":false,"f":{"target":1000,"saved":400}},
+    {"id":"c24","b":"goals","l":"goals_0","t":"Move fund","d":"Account: N26 Space","due":"2026-12-31","labels":["High"],"cl":[],"done":false,"f":{"target":1000,"saved":400}},
     {"id":"c25","b":"goals","l":"goals_0","t":"Südwestfalen semester fee (January)","d":"Account: Targobank. Winter 2026/27 was 339.80 EUR.","due":"2027-01-31","labels":["High"],"cl":[],"done":false,"f":{"target":340,"saved":0}},
     {"id":"c26","b":"goals","l":"goals_0","t":"OUK year 2 fees (one semester)","d":"Account: Wise. KSh 7,900 to register, each semester is KSh 39,500.","due":"2027-01-01","labels":["Medium"],"cl":[],"done":false,"f":{"target":273,"saved":0}},
     {"id":"c27","b":"goals","l":"goals_0","t":"Emergency savings","d":"Account: Targobank","labels":["High"],"cl":[],"done":false,"f":{"target":200,"saved":0}},
     {"id":"c28","b":"goals","l":"goals_0","t":"Education expenses","d":"Account: N26","labels":["Medium"],"cl":[],"done":false,"f":{"target":150,"saved":0}},
-    {"id":"c29","b":"jobs","l":"jobs_4","t":"GLS Bornheim","d":"First shift 10:15-15:00. About 10 EUR taken for vest and hat.","due":"2026-10-26","labels":["Shift"],"cl":[],"done":true,"f":{"jtype":"Shift","wage":15.33,"hours":4.75,"paid":1,"acct":"Wise"}},
-    {"id":"c30","b":"jobs","l":"jobs_4","t":"GLS Bornheim","d":"10:00 to 15:00. Paid to N26.","due":"2026-11-02","labels":["Shift"],"cl":[],"done":true,"f":{"jtype":"Shift","wage":15.33,"hours":5,"paid":0}},
-    {"id":"c31","b":"jobs","l":"jobs_4","t":"GLS Bornheim","d":"10:00 to 15:00. Paid to N26.","due":"2026-11-03","labels":["Shift"],"cl":[],"done":true,"f":{"jtype":"Shift","wage":15.33,"hours":5,"paid":0}},
-    {"id":"c32","b":"jobs","l":"jobs_4","t":"GLS Bornheim","d":"10:00 to 15:00. Paid to N26.","due":"2026-11-05","labels":["Shift"],"cl":[],"done":true,"f":{"jtype":"Shift","wage":15.33,"hours":5,"paid":0}},
-    {"id":"c33","b":"jobs","l":"jobs_4","t":"GLS Bornheim","d":"10:00 to 15:00. Paid to N26.","due":"2026-11-06","labels":["Shift"],"cl":[],"done":true,"f":{"jtype":"Shift","wage":15.33,"hours":5,"paid":0}},
-    {"id":"c37","b":"jobs","l":"jobs_4","t":"GLS Bornheim","d":"10:00 to 15:00. Paid to N26.","due":"2026-11-13","labels":["Shift"],"cl":[],"done":true,"f":{"jtype":"Shift","wage":15.33,"hours":5,"paid":0}},
-    {"id":"c195","b":"jobs","l":"jobs_4","t":"G3 (Spring Valley)","d":"Started late: 11:30 to 19:30 (8 h).","due":"2026-11-24","labels":["Shift"],"cl":[],"done":true,"f":{"jtype":"Shift","wage":15.5,"hours":8,"paid":0}},
-    {"id":"c196","b":"jobs","l":"jobs_4","t":"G3 (Spring Valley)","d":"11:00 to 19:30 (8.5 h).","due":"2026-11-27","labels":["Shift"],"cl":[],"done":true,"f":{"jtype":"Shift","wage":15.5,"hours":8.5,"paid":0}},
-    {"id":"c1210ezi","b":"jobs","l":"jobs_4","t":"Spring Valley","due":"2026-11-30","labels":["Shift"],"cl":[],"done":true,"f":{"jtype":"Shift","wage":15.5,"hours":8,"paid":0}},
-    {"id":"c1209pj4","b":"jobs","l":"jobs_4","t":"Spring Valley","due":"2026-12-03","labels":["Shift"],"cl":[],"done":true,"f":{"jtype":"Shift","wage":15.7,"hours":8,"paid":0}},
-    {"id":"c34","b":"jobs","l":"jobs_5","t":"Amazon (Troisdorf)","d":"Appointment cancelled.","labels":["Interview"],"cl":[],"done":true,"f":{"jtype":"Interview / Appointment","wage":16.48,"hours":0,"paid":0}},
-    {"id":"c35","b":"jobs","l":"jobs_4","t":"DHL (Euskirchen)","d":"Appointment done. Waiting to hear back.","due":"2026-10-30","labels":["Interview"],"cl":[],"done":true,"f":{"jtype":"Interview / Appointment","wage":17.2,"hours":0,"paid":0}},
-    {"id":"c36","b":"jobs","l":"jobs_0","t":"DHL (Euskirchen)","d":"Warehouse shift 17:00-21:00. Not confirmed yet.","labels":["Shift"],"cl":[],"done":false,"f":{"jtype":"Shift","wage":17.2,"hours":4,"paid":0}},
-    {"id":"c38","b":"jobs","l":"jobs_1","t":"Netto Marken-Discount (Hamm)","d":"Part-time 20h/week. Application sent.","labels":["Application"],"cl":[],"done":false,"f":{"jtype":"Application","wage":0,"hours":0,"paid":0}},
-    {"id":"c39","b":"jobs","l":"jobs_1","t":"Amazon (Paderborn)","d":"Warehouse. You will call to enquire.","labels":["Application"],"cl":[],"done":false,"f":{"jtype":"Application","wage":0,"hours":0,"paid":0}},
+    {"id":"c29","b":"jobs","l":"jobs_4","t":"GLS Bornheim","d":"Logistics assistant / order picker (via jobvalley)\nFirst shift, 10:15 to 15:00. About 10 euros was taken for the vest and hat. ","due":"2026-10-26","labels":["Shift"],"cl":[],"done":true,"f":{"jtype":"Shift","wage":15.33,"hours":4.75,"paid":1,"acct":"Wise"}},
+    {"id":"c30","b":"jobs","l":"jobs_4","t":"GLS Bornheim","d":"Logistics assistant / order picker (via jobvalley)\n10:00 to 15:00. Paid to N26.","due":"2026-11-02","labels":["Shift"],"cl":[],"done":true,"f":{"jtype":"Shift","wage":15.33,"hours":5,"paid":0}},
+    {"id":"c31","b":"jobs","l":"jobs_4","t":"GLS Bornheim","d":"Logistics assistant / order picker (via jobvalley)\n10:00 to 15:00. Paid to N26.","due":"2026-11-03","labels":["Shift"],"cl":[],"done":true,"f":{"jtype":"Shift","wage":15.33,"hours":5,"paid":0}},
+    {"id":"c32","b":"jobs","l":"jobs_4","t":"GLS Bornheim","d":"Logistics assistant / order picker (via jobvalley)\n10:00 to 15:00. Paid to N26.","due":"2026-11-05","labels":["Shift"],"cl":[],"done":true,"f":{"jtype":"Shift","wage":15.33,"hours":5,"paid":0}},
+    {"id":"c33","b":"jobs","l":"jobs_4","t":"GLS Bornheim","d":"Logistics assistant / order picker (via jobvalley)\n10:00 to 15:00. Paid to N26.","due":"2026-11-06","labels":["Shift"],"cl":[],"done":true,"f":{"jtype":"Shift","wage":15.33,"hours":5,"paid":0}},
+    {"id":"c34","b":"jobs","l":"jobs_5","t":"Amazon (Troisdorf)","d":"Date: 2026-11-04\nWarehouse\nAppointment cancelled.","labels":["Interview"],"cl":[],"done":true,"f":{"jtype":"Interview / Appointment","wage":16.48,"hours":0,"paid":0}},
+    {"id":"c35","b":"jobs","l":"jobs_4","t":"DHL (Euskirchen)","d":"Date: 2026-10-30\nWarehouse\nAppointment done. Waiting to hear back. Paid to Targobank.","labels":["Interview"],"cl":[],"done":true,"f":{"jtype":"Interview / Appointment","wage":17.2,"hours":0,"paid":0}},
+    {"id":"c36","b":"jobs","l":"jobs_0","t":"DHL (Euskirchen)","d":"Warehouse shift, 17:00 to 21:00\nShift 17:00 to 21:00, considered after the appointment. Not confirmed yet. Paid to Targobank.","labels":["Shift"],"cl":[],"done":false,"f":{"jtype":"Shift","wage":17.2,"hours":4,"paid":0}},
+    {"id":"c37","b":"jobs","l":"jobs_4","t":"GLS Bornheim","d":"Logistics assistant / order picker (via jobvalley)\n10:00 to 15:00. Paid to N26.","due":"2026-11-13","labels":["Shift"],"cl":[],"done":true,"f":{"jtype":"Shift","wage":15.33,"hours":5,"paid":0}},
+    {"id":"c38","b":"jobs","l":"jobs_1","t":"Netto Marken-Discount (Hamm)","d":"Part-time assistant, 20 hours per week (shelf stocking, loading and unloading)\nApplication sent.","labels":["Application"],"cl":[],"done":false,"f":{"jtype":"Application","wage":0,"hours":0,"paid":0}},
+    {"id":"c39","b":"jobs","l":"jobs_1","t":"Amazon (Paderborn)","d":"Warehouse\nYou will call them to enquire.","labels":["Application"],"cl":[],"done":false,"f":{"jtype":"Application","wage":0,"hours":0,"paid":0}},
     {"id":"c40","b":"bills","l":"bills_0","t":"OUK semester starts: registration fee","due":"2027-01-01","labels":["Bill"],"cl":[],"done":false,"f":{"amount":7900,"cur":"KES"}},
-    {"id":"c41","b":"bills","l":"bills_0","t":"Target date to move out of Brühl","due":"2026-12-05","labels":["Reminder"],"cl":[],"done":false,"f":{"amount":0,"cur":"EUR"}},
+    {"id":"c41","b":"bills","l":"bills_0","t":"Target date to move out of Brühl","due":"2026-12-15","labels":["Reminder"],"cl":[],"done":false,"f":{"amount":0,"cur":"EUR"}},
     {"id":"c42","b":"bills","l":"bills_0","t":"Visa valid until","due":"2027-09-13","labels":["Document deadline"],"cl":[],"done":false,"f":{"amount":0,"cur":"EUR"}},
     {"id":"c43","b":"bills","l":"bills_1","t":"Klarna: phone cover due","due":"2026-12-05","labels":["Bill"],"cl":[],"done":true,"f":{"amount":10.95,"cur":"EUR"}},
     {"id":"c44","b":"bills","l":"bills_0","t":"jobvalley payday","due":"2026-12-15","labels":["Reminder"],"cl":[],"done":false,"f":{"amount":0,"cur":"EUR"}},
     {"id":"c45","b":"bills","l":"bills_0","t":"Klarna: phone due","due":"2027-01-05","labels":["Bill"],"cl":[],"done":false,"f":{"amount":306.98,"cur":"EUR"}},
-    {"id":"c46","b":"bills","l":"bills_0","t":"Foreigners' office: residence permit documents","d":"No date yet.","labels":["Document deadline"],"cl":[],"done":false,"f":{}},
-    {"id":"c47","b":"bills","l":"bills_0","t":"Move into the Hamm room","d":"Rent 300 EUR first month, deposit 150 EUR.","due":"2026-12-05","labels":["Housing"],"cl":[],"done":false,"f":{}},
+    {"id":"c46","b":"bills","l":"bills_0","t":"Foreigners' office: residence permit documents","d":"No date yet. Add one when you have it.","labels":["Document deadline"],"cl":[],"done":false,"f":{}},
+    {"id":"c47","b":"bills","l":"bills_0","t":"Move into the Menden","d":"Rent 300 EUR first month, deposit 150 EUR.","due":"2026-12-15","labels":["Housing"],"cl":[],"done":false,"f":{}},
     {"id":"c48","b":"move","l":"move_0","t":"Wohnungsgeberbestätigung (from the landlord)","d":"Needed for: Anmeldung at the new address","labels":["Document"],"cl":[],"done":false,"f":{}},
     {"id":"c49","b":"move","l":"move_0","t":"Rental contract","d":"Needed for: Deposit and Anmeldung","labels":["Document"],"cl":[],"done":false,"f":{}},
-    {"id":"c50","b":"move","l":"move_0","t":"Anmeldung at the new town hall","d":"Within 14 days of moving in","labels":["Document"],"cl":[],"done":false,"f":{}},
+    {"id":"c50","b":"move","l":"move_0","t":"Anmeldung at the new town hall","d":"Needed for: Within 14 days of moving in","labels":["Document"],"cl":[],"done":false,"f":{}},
     {"id":"c51","b":"move","l":"move_0","t":"Tell the foreigners' office about the move","labels":["Document"],"cl":[],"done":false,"f":{}},
-    {"id":"c52","b":"move","l":"move_0","t":"Update address with university and employers","labels":["Document"],"cl":[],"done":false,"f":{}},
+    {"id":"c52","b":"move","l":"move_0","t":"Update address with the university and employers","labels":["Document"],"cl":[],"done":false,"f":{}},
     {"id":"c53","b":"move","l":"move_0","t":"Update address with banks (N26, Wise, Targobank)","labels":["Document"],"cl":[],"done":false,"f":{}},
-    {"id":"c54","b":"move","l":"move_1","t":"Duvet and pillow","labels":["Bedroom"],"cl":[],"done":false,"f":{}},
-    {"id":"c55","b":"move","l":"move_1","t":"Bed sheets and covers","labels":["Bedroom"],"cl":[],"done":false,"f":{}},
-    {"id":"c56","b":"move","l":"move_1","t":"Towels","labels":["Bathroom"],"cl":[],"done":false,"f":{}},
-    {"id":"c57","b":"move","l":"move_1","t":"Toiletries","labels":["Bathroom"],"cl":[],"done":false,"f":{}},
-    {"id":"c58","b":"move","l":"move_1","t":"Slippers","labels":["Bathroom"],"cl":[],"done":false,"f":{}},
-    {"id":"c59","b":"move","l":"move_1","t":"Plates, bowls, cups and cutlery","labels":["Kitchen"],"cl":[],"done":false,"f":{}},
-    {"id":"c60","b":"move","l":"move_1","t":"Pot and frying pan","labels":["Kitchen"],"cl":[],"done":false,"f":{}},
-    {"id":"c61","b":"move","l":"move_1","t":"Kettle or toaster","labels":["Kitchen"],"cl":[],"done":false,"f":{}},
-    {"id":"c62","b":"move","l":"move_1","t":"Food storage boxes","labels":["Kitchen"],"cl":[],"done":false,"f":{}},
-    {"id":"c63","b":"move","l":"move_1","t":"Cleaning supplies","labels":["Cleaning"],"cl":[],"done":false,"f":{}},
-    {"id":"c64","b":"move","l":"move_1","t":"Laundry basket and detergent","labels":["Cleaning"],"cl":[],"done":false,"f":{}},
-    {"id":"c65","b":"move","l":"move_1","t":"Clothes hangers","labels":["Bedroom"],"cl":[],"done":false,"f":{}},
-    {"id":"c66","b":"move","l":"move_1","t":"Desk lamp","labels":["Study"],"cl":[],"done":false,"f":{}},
-    {"id":"c67","b":"move","l":"move_1","t":"Extension cord and plug adapter","labels":["Electronics"],"cl":[],"done":false,"f":{}},
-    {"id":"c68","b":"move","l":"move_1","t":"Power bank","labels":["Electronics"],"cl":[],"done":false,"f":{}},
-    {"id":"c69","b":"move","l":"move_1","t":"Winter jacket, gloves and scarf","labels":["Clothing"],"cl":[],"done":false,"f":{}},
-    {"id":"c70","b":"move","l":"move_1","t":"Umbrella","labels":["Clothing"],"cl":[],"done":false,"f":{}},
-    {"id":"c71","b":"move","l":"move_1","t":"Backpack for the commute","labels":["Study"],"cl":[],"done":false,"f":{}},
-    {"id":"c72","b":"move","l":"move_1","t":"Folder for documents","labels":["Documents"],"cl":[],"done":false,"f":{}},
-    {"id":"c73","b":"move","l":"move_1","t":"Alarm clock","labels":["Bedroom"],"cl":[],"done":false,"f":{}},
+    {"id":"c54","b":"move","l":"move_1","t":"Duvet and pillow","labels":["Bedroom"],"cl":[],"done":false,"f":{"est":0}},
+    {"id":"c55","b":"move","l":"move_1","t":"Bed sheets and covers","labels":["Bedroom"],"cl":[],"done":false,"f":{"est":0}},
+    {"id":"c56","b":"move","l":"move_1","t":"Towels","labels":["Bathroom"],"cl":[],"done":false,"f":{"est":0}},
+    {"id":"c57","b":"move","l":"move_1","t":"Toiletries","labels":["Bathroom"],"cl":[],"done":false,"f":{"est":0}},
+    {"id":"c58","b":"move","l":"move_1","t":"Slippers","labels":["Bathroom"],"cl":[],"done":false,"f":{"est":0}},
+    {"id":"c59","b":"move","l":"move_1","t":"Plates, bowls, cups and cutlery","labels":["Kitchen"],"cl":[],"done":false,"f":{"est":0}},
+    {"id":"c60","b":"move","l":"move_1","t":"Pot and frying pan","labels":["Kitchen"],"cl":[],"done":false,"f":{"est":0}},
+    {"id":"c61","b":"move","l":"move_1","t":"Kettle or toaster","labels":["Kitchen"],"cl":[],"done":false,"f":{"est":0}},
+    {"id":"c62","b":"move","l":"move_1","t":"Food storage boxes","labels":["Kitchen"],"cl":[],"done":false,"f":{"est":0}},
+    {"id":"c63","b":"move","l":"move_1","t":"Cleaning supplies","labels":["Cleaning"],"cl":[],"done":false,"f":{"est":0}},
+    {"id":"c64","b":"move","l":"move_1","t":"Laundry basket and detergent","labels":["Cleaning"],"cl":[],"done":false,"f":{"est":0}},
+    {"id":"c65","b":"move","l":"move_1","t":"Clothes hangers","labels":["Bedroom"],"cl":[],"done":false,"f":{"est":0}},
+    {"id":"c66","b":"move","l":"move_1","t":"Desk lamp","labels":["Study"],"cl":[],"done":false,"f":{"est":0}},
+    {"id":"c67","b":"move","l":"move_1","t":"Extension cord and plug adapter","labels":["Electronics"],"cl":[],"done":false,"f":{"est":0}},
+    {"id":"c68","b":"move","l":"move_1","t":"Power bank","labels":["Electronics"],"cl":[],"done":false,"f":{"est":0}},
+    {"id":"c69","b":"move","l":"move_1","t":"Winter jacket, gloves and scarf","labels":["Clothing"],"cl":[],"done":false,"f":{"est":0}},
+    {"id":"c70","b":"move","l":"move_1","t":"Umbrella","labels":["Clothing"],"cl":[],"done":false,"f":{"est":0}},
+    {"id":"c71","b":"move","l":"move_1","t":"Backpack for the commute","labels":["Study"],"cl":[],"done":false,"f":{"est":0}},
+    {"id":"c72","b":"move","l":"move_1","t":"Folder for documents","labels":["Documents"],"cl":[],"done":false,"f":{"est":0}},
+    {"id":"c73","b":"move","l":"move_1","t":"Alarm clock","labels":["Bedroom"],"cl":[],"done":false,"f":{"est":0}},
     {"id":"c74","b":"move","l":"move_2","t":"N26","labels":["Address"],"cl":[],"done":false,"f":{}},
     {"id":"c75","b":"move","l":"move_2","t":"ING","labels":["Address"],"cl":[],"done":false,"f":{}},
     {"id":"c76","b":"move","l":"move_2","t":"Targobank","labels":["Address"],"cl":[],"done":false,"f":{}},
@@ -308,80 +299,88 @@ const SEED = {
     {"id":"c162","b":"ouk","l":"ouk_8","t":"CSF 428 Network Design, Implementation and Management","labels":["Core"],"cl":[],"done":false,"f":{"status":"Planned"}},
     {"id":"c163","b":"books","l":"books_1","t":"Grit","labels":["Psychology"],"cl":[],"done":false,"f":{"author":"Angela Duckworth"}},
     {"id":"c122862d","b":"books","l":"books_0","t":"German Dictionary","labels":[],"cl":[],"done":false,"f":{}},
-    {"id":"c1202ntf","b":"fun","l":"fun_0","t":"The mics are open","labels":["Podcast"],"cl":[],"done":false,"f":{"budget":3,"sessions":[{"date":"2026-11-25","min":100}]}},
-    {"id":"c1203ink","b":"fun","l":"fun_0","t":"Mic Cheque","labels":["Podcast"],"cl":[],"done":false,"f":{"budget":3,"sessions":[{"date":"2026-11-29","min":120},{"date":"2026-12-02","min":155}]}},
+    {"id":"c1202ntf","b":"fun","l":"fun_0","t":"The mics are open","labels":[],"cl":[],"done":false,"f":{"budget":3,"sessions":[{"date":"2026-11-25","min":100}]}},
+    {"id":"c1203ink","b":"fun","l":"fun_0","t":"Mic Cheque","labels":[],"cl":[],"done":false,"f":{"budget":3,"sessions":[{"date":"2026-11-29","min":120},{"date":"2026-12-02","min":155}]}},
     {"id":"c197","b":"fun","l":"fun_1","t":"PUBG","labels":["Game"],"cl":[],"done":false,"f":{"budget":0,"sessions":[]}},
     {"id":"c198","b":"fun","l":"fun_1","t":"Chess","labels":["Game"],"cl":[],"done":false,"f":{"budget":5,"sessions":[{"date":"2026-11-25","min":36},{"date":"2026-11-29","min":10}]}},
     {"id":"c199","b":"fun","l":"fun_1","t":"Top Eleven","labels":["Game"],"cl":[],"done":false,"f":{"budget":2,"sessions":[{"date":"2026-11-25","min":30}]}},
-    {"id":"c1213xcc","b":"fun","l":"fun_2","t":"Habeus Corpus","labels":["Watch later"],"cl":[],"done":false,"f":{}},
-    {"id":"c12234tv","b":"fun","l":"fun_3","t":"Dopamine Chamber - Fontaines D.C","labels":["Album"],"cl":[],"done":true,"f":{"ftype":"Album","artist":"Fontaines D.C"}},
-    {"id":"c1224b0o","b":"fun","l":"fun_3","t":"2Baba - Oldest Young Man","labels":["Album"],"cl":[],"done":true,"f":{"ftype":"Album","artist":"2Baba"}},
-    {"id":"c1225gn1","b":"fun","l":"fun_3","t":"Tinashe - Popstar","labels":["Album"],"cl":[],"done":true,"f":{"ftype":"Album","artist":"Tinashe"}},
-    {"id":"c1226lvg","b":"fun","l":"fun_3","t":"Wiz Khalifa - Cool","labels":["Album"],"cl":[],"done":true,"f":{"ftype":"Album","artist":"Wiz Khalifa"}},
-    {"id":"c12278dm","b":"fun","l":"fun_3","t":"Kabza De Small - Tutu","labels":["Album"],"cl":[],"done":true,"f":{"ftype":"Album","artist":"Kabza De Small"}},
-    {"id":"c1214zqg","b":"fun","l":"fun_4","t":"Mr Robot","labels":["Series"],"cl":[],"done":false,"f":{"ftype":"Series","platform":"Cinema","fstatus":"Watching","season":"1","episode":"2"}},
-    {"id":"c12354so","b":"fun","l":"fun_4","t":"Silicone Valley","due":"2026-12-03","labels":["Movie"],"cl":[],"done":true,"f":{"ftype":"Movie","platform":"Look Movies","fstatus":"Finished"}},
-    {"id":"c1236t1d","b":"fun","l":"fun_4","t":"The Great Hack","due":"2026-12-09","labels":["Movie"],"cl":[],"done":false,"f":{"ftype":"Movie","platform":"Look Movies","fstatus":"Want to watch"}}
+    {"id":"c1213xcc","b":"fun","l":"fun_2","t":"Habeus Corpus","labels":[],"cl":[],"done":false,"f":{"budget":0,"sessions":[]}},
+    {"id":"c12234tv","b":"fun","l":"fun_3","t":"Dopamine Chamber- Fontaines D.C","labels":[],"cl":[],"done":true,"f":{"budget":0,"sessions":[],"ftype":"Album","artist":"Fontaines D.C","week":"2026-11-23"}},
+    {"id":"c1224b0o","b":"fun","l":"fun_3","t":"2Baba-Oldest Young Man","labels":[],"cl":[],"done":true,"f":{"budget":0,"sessions":[],"ftype":"Album","artist":"2Baba","week":"2026-11-23"}},
+    {"id":"c1225gn1","b":"fun","l":"fun_3","t":"Tinashe-Popstar","labels":[],"cl":[],"done":true,"f":{"budget":0,"sessions":[],"ftype":"Album","artist":"Tinashe","week":"2026-11-23"}},
+    {"id":"c1226lvg","b":"fun","l":"fun_3","t":"Wiz Khalifa-Cool","labels":[],"cl":[],"done":true,"f":{"budget":0,"sessions":[],"ftype":"Album","artist":"Wiz khalifa ","week":"2026-11-23"}},
+    {"id":"c12278dm","b":"fun","l":"fun_3","t":"Kabza De Small-Tutu","labels":[],"cl":[],"done":true,"f":{"budget":0,"sessions":[],"ftype":"Album","artist":"Kabza De Small","week":"2026-11-23"}},
+    {"id":"c1214zqg","b":"fun","l":"fun_4","t":"Mr Robot","labels":[],"cl":[],"done":false,"f":{"budget":0,"sessions":[],"ftype":"Series","platform":"Cinema","fstatus":"Watching","season":"1","episode":"2"}},
+    {"id":"c12354so","b":"fun","l":"fun_4","t":"Silicone Valley","due":"2026-12-03","labels":[],"cl":[],"done":true,"f":{"budget":0,"sessions":[],"ftype":"Movie","platform":"Look Movies","fstatus":"Finished","season":"","episode":""}},
+    {"id":"c1236t1d","b":"fun","l":"fun_4","t":"The Great Hack","due":"2026-12-09","labels":[],"cl":[],"done":false,"f":{"budget":0,"sessions":[],"ftype":"Movie","platform":"Look Movies","fstatus":"Want to watch","season":"","episode":""}},
+    {"id":"c1209pj4","b":"jobs","l":"jobs_4","t":"Spring Valley","due":"2026-12-03","labels":[],"cl":[],"done":true,"f":{"jtype":"Shift","wage":15.7,"hours":8}},
+    {"id":"c1210ezi","b":"jobs","l":"jobs_4","t":"Spring Valley","due":"2026-11-30","labels":[],"cl":[],"done":true,"f":{"jtype":"Shift","wage":15.5,"hours":8}},
+    {"id":"c1245en2","b":"fun","l":"fun_3","t":"King of Faazi","due":"2026-12-12","labels":[],"cl":[],"done":false,"f":{"budget":0,"sessions":[],"ftype":"Album","artist":"Orezi","week":"2026-12-06"}},
+    {"id":"c12460sz","b":"fun","l":"fun_3","t":"Worship in spirit 2nd edition","due":"2026-12-12","labels":[],"cl":[],"done":false,"f":{"budget":0,"sessions":[],"ftype":"Album","artist":"Neema Gospel Choir","week":"2026-12-06"}},
+    {"id":"c1247k6w","b":"fun","l":"fun_3","t":"Playaz only live once","due":"2026-12-12","labels":[],"cl":[],"done":false,"f":{"budget":0,"sessions":[],"ftype":"Album","artist":"2Chainz &Statik Selector","week":"2026-12-06"}},
+    {"id":"c12484gv","b":"fun","l":"fun_3","t":"Pain in love","due":"2026-12-12","labels":[],"cl":[],"done":false,"f":{"budget":0,"sessions":[],"ftype":"Album","artist":"Ja Rule","week":"2026-12-06"}},
+    {"id":"c1249ieg","b":"fun","l":"fun_3","t":"decembers","due":"2026-12-12","labels":[],"cl":[],"done":false,"f":{"budget":0,"sessions":[],"ftype":"Album","artist":"Soak","week":"2026-12-06"}}
   ],
   "tx": [
-    {"id":"t164","date":"2026-10-23","type":"in","cat":"Wages","desc":"Helpling job (paid)","amt":33.02,"cur":"EUR","status":"Paid","method":"Wise"},
-    {"id":"t165","date":"2026-10-31","type":"out","cat":"Debt repayment","desc":"I&M loan repayment","amt":734,"cur":"KES","status":"Paid","method":"Wise"},
-    {"id":"t166","date":"2026-10-31","type":"out","cat":"Bank fees","desc":"Wise charge on I&M transfer","amt":1.93,"cur":"EUR","status":"Paid","method":"Wise"},
-    {"id":"t167","date":"2026-10-31","type":"out","cat":"Sent to people","desc":"Sent to a friend","amt":4,"cur":"EUR","status":"Paid","method":"Wise"},
-    {"id":"t168","date":"2026-10-31","type":"out","cat":"Sent to people","desc":"Sent to my brother","amt":5.5,"cur":"EUR","status":"Paid","method":"Wise"},
-    {"id":"t169","date":"2026-10-31","type":"out","cat":"Phone","desc":"Okoa Jahazi repayment","amt":6,"cur":"EUR","status":"Paid","method":"Wise"},
-    {"id":"t170","date":"2026-10-31","type":"out","cat":"Sent to people","desc":"Sent to a friend","amt":5,"cur":"EUR","status":"Paid","method":"Wise"},
-    {"id":"t171","date":"2026-10-31","type":"in","cat":"Other income","desc":"Wise interest","amt":0.02,"cur":"EUR","status":"Paid","method":"Wise"},
-    {"id":"t172","date":"2026-11-09","type":"in","cat":"Wages","desc":"Helpling job (paid)","amt":34.91,"cur":"EUR","status":"Paid","method":"Wise"},
-    {"id":"t173","date":"2026-11-13","type":"in","cat":"Wages","desc":"GLS pay (shift 26 Oct)","amt":72.82,"cur":"EUR","status":"Paid","method":"N26"},
-    {"id":"t174","date":"2026-11-12","type":"in","cat":"Other income","desc":"Sister: money for the move","amt":450,"cur":"EUR","status":"Paid","method":""},
-    {"id":"t175","date":"2026-11-10","type":"out","cat":"Debt repayment","desc":"Klarna: phone cover","amt":10.95,"cur":"EUR","status":"Paid","method":""},
-    {"id":"t176","date":"2026-11-10","type":"out","cat":"Beer","desc":"Beer at REWE","amt":3.48,"cur":"EUR","status":"Paid","method":""},
-    {"id":"t177","date":"2026-11-11","type":"out","cat":"Phone","desc":"Network charge","amt":9.95,"cur":"EUR","status":"Paid","method":""},
-    {"id":"t178","date":"2026-11-11","type":"out","cat":"Beer","desc":"Beer","amt":8,"cur":"EUR","status":"Paid","method":""},
-    {"id":"t179","date":"2026-11-12","type":"out","cat":"Phone","desc":"Rebtel subscription","amt":5,"cur":"EUR","status":"Paid","method":""},
-    {"id":"t180","date":"2026-12-07","type":"out","cat":"Rent","desc":"Rent, Hamm room (first month)","amt":300,"cur":"EUR","status":"Planned","method":"Wise"},
-    {"id":"t181","date":"2026-12-07","type":"out","cat":"Miscellaneous","desc":"Deposit, Hamm room","amt":150,"cur":"EUR","status":"Planned","method":"Wise"},
-    {"id":"t182","date":"2026-11-14","type":"out","cat":"Beer","desc":"Beer for the weekend","amt":2.48,"cur":"EUR","status":"Paid","method":""},
-    {"id":"t183","date":"2026-11-13","type":"out","cat":"Clothes","desc":"Winter shoes","amt":37.98,"cur":"EUR","status":"Paid","method":"Klarna"},
-    {"id":"t184","date":"2026-11-14","type":"out","cat":"Sent to people","desc":"Sent to Dabrat","amt":5,"cur":"EUR","status":"Paid","method":""},
-    {"id":"t185","date":"2026-11-15","type":"out","cat":"Beer","desc":"Beer","amt":5.5,"cur":"EUR","status":"Paid","method":""},
-    {"id":"t186","date":"2026-11-18","type":"out","cat":"Miscellaneous","desc":"Library due fee","amt":1.5,"cur":"EUR","status":"Paid","method":""},
-    {"id":"t187","date":"2026-11-19","type":"out","cat":"Food","desc":"Energy drink","amt":2.84,"cur":"EUR","status":"Paid","method":""},
-    {"id":"t188","date":"2026-11-19","type":"out","cat":"Beer","desc":"Beer","amt":5.26,"cur":"EUR","status":"Paid","method":""},
-    {"id":"t189","date":"2026-12-01","type":"in","cat":"Wages","desc":"Helpling job","amt":45.6,"cur":"EUR","status":"Paid","method":"Wise"},
-    {"id":"t190","date":"2026-11-20","type":"out","cat":"Beer","desc":"Beer","amt":5.42,"cur":"EUR","status":"Paid","method":""},
-    {"id":"t191","date":"2026-11-20","type":"out","cat":"Clothes","desc":"Clothes","amt":14,"cur":"EUR","status":"Paid","method":""},
-    {"id":"t12014j3","date":"2026-11-24","type":"out","cat":"Beer","desc":"Beer","amt":2.43,"cur":"EUR","status":"Paid","method":"Wise"},
-    {"id":"t1204tja","date":"2026-11-26","type":"out","cat":"Utilities","desc":"Clothes","amt":12.99,"cur":"EUR","status":"Paid","method":"Wise"},
-    {"id":"t1205yad","date":"2026-11-26","type":"out","cat":"Food","desc":"Bread","amt":0.69,"cur":"EUR","status":"Paid","method":"Wise"},
-    {"id":"t1206ac5","date":"2026-11-26","type":"in","cat":"Other income","desc":"Interest","amt":0.45,"cur":"EUR","status":"Paid","method":"Wise"},
-    {"id":"t1207nf4","date":"2026-11-27","type":"out","cat":"Beer","desc":"Beer","amt":2.48,"cur":"EUR","status":"Paid","method":"Wise"},
-    {"id":"t1208m50","date":"2026-11-28","type":"out","cat":"Beer","desc":"Beer","amt":1.24,"cur":"EUR","status":"Paid","method":"Wise"},
-    {"id":"t121565p","date":"2026-12-15","type":"in","cat":"Wages","desc":"GLS Bornheim wages (shift 2 Nov)","amt":76.65,"cur":"EUR","status":"Planned","method":"","src":"c30"},
-    {"id":"t12168kc","date":"2026-12-15","type":"in","cat":"Wages","desc":"GLS Bornheim wages (shift 3 Nov)","amt":76.65,"cur":"EUR","status":"Planned","method":"","src":"c31"},
-    {"id":"t1217844","date":"2026-12-15","type":"in","cat":"Wages","desc":"GLS Bornheim wages (shift 5 Nov)","amt":76.65,"cur":"EUR","status":"Planned","method":"","src":"c32"},
-    {"id":"t1218lg1","date":"2026-12-15","type":"in","cat":"Wages","desc":"GLS Bornheim wages (shift 6 Nov)","amt":76.65,"cur":"EUR","status":"Planned","method":"","src":"c33"},
-    {"id":"t1219k9g","date":"2026-12-15","type":"in","cat":"Wages","desc":"GLS Bornheim wages (shift 13 Nov)","amt":76.65,"cur":"EUR","status":"Planned","method":"","src":"c37"},
-    {"id":"t1220dbx","date":"2026-12-15","type":"in","cat":"Wages","desc":"G3 wages (shift 24 Nov)","amt":124,"cur":"EUR","status":"Planned","method":"","src":"c195"},
-    {"id":"t1221xnl","date":"2026-12-15","type":"in","cat":"Wages","desc":"G3 wages (shift 27 Nov)","amt":131.75,"cur":"EUR","status":"Planned","method":"","src":"c196"},
-    {"id":"t1229oo3","date":"2026-12-15","type":"in","cat":"Wages","desc":"Spring Valley wages (shift 30 Nov)","amt":124,"cur":"EUR","status":"Planned","method":"","src":"c1210ezi"},
-    {"id":"t1238uuf","date":"2027-01-15","type":"in","cat":"Wages","desc":"Spring Valley wages (shift 3 Dec)","amt":125.6,"cur":"EUR","status":"Planned","method":"","src":"c1209pj4"},
-    {"id":"t1230ri9","date":"2026-11-30","type":"in","cat":"Helping","desc":"Bonus","amt":15,"cur":"EUR","status":"Paid","method":"Wise"},
-    {"id":"t1231d25","date":"2026-11-30","type":"out","cat":"Groceries","desc":"Apples at Rewe","amt":2.99,"cur":"EUR","status":"Paid","method":"Wise"},
-    {"id":"t1232j54","date":"2026-11-30","type":"out","cat":"Beer","desc":"Rewe","amt":1.64,"cur":"EUR","status":"Paid","method":"Wise"},
-    {"id":"t1233xog","date":"2026-12-01","type":"out","cat":"Food","desc":"Breakfast","amt":4.3,"cur":"EUR","status":"Paid","method":"Wise"},
-    {"id":"t12349tv","date":"2026-12-01","type":"out","cat":"Beer","desc":"Rewe","amt":3.49,"cur":"EUR","status":"Paid","method":"Wise"},
-    {"id":"t1239o04","date":"2026-12-02","type":"in","cat":"Wages","desc":"Wages","amt":0.04,"cur":"EUR","status":"Paid","method":"Wise"},
-    {"id":"t1240m8t","date":"2026-12-03","type":"out","cat":"Entertainment","desc":"Gaming","amt":2.49,"cur":"EUR","status":"Paid","method":"Wise"},
-    {"id":"t1241fuc","date":"2026-12-04","type":"out","cat":"Gift","desc":"Gift","amt":8.05,"cur":"EUR","status":"Paid","method":"Wise"},
-    {"id":"t1242chb","date":"2026-12-09","type":"in","cat":"Helping","desc":"Helping","amt":35,"cur":"EUR","status":"Planned","method":"Wise"}
+    {"id":"t164","date":"2026-10-23","type":"in","cat":"Wages","desc":"Helpling job (paid)","amt":33.02,"cur":"EUR","status":"Paid","method":"Wise","note":""},
+    {"id":"t165","date":"2026-10-31","type":"out","cat":"Debt repayment","desc":"I&M loan repayment (KSh 734 received)","amt":734,"cur":"KES","status":"Paid","method":"Wise","note":"Sent as 7 euro from Wise; 734 KSh reached the loan."},
+    {"id":"t166","date":"2026-10-31","type":"out","cat":"Bank fees","desc":"Wise charge on the I&M transfer","amt":1.93,"cur":"EUR","status":"Paid","method":"Wise","note":"The rest of the 7 euro (7 minus about 5.07)."},
+    {"id":"t167","date":"2026-10-31","type":"out","cat":"Sent to people","desc":"Sent to a friend","amt":4,"cur":"EUR","status":"Paid","method":"Wise","note":""},
+    {"id":"t168","date":"2026-10-31","type":"out","cat":"Sent to people","desc":"Sent to my brother","amt":5.5,"cur":"EUR","status":"Paid","method":"Wise","note":""},
+    {"id":"t169","date":"2026-10-31","type":"out","cat":"Phone","desc":"Okoa Jahazi repayment (sent to myself first)","amt":6,"cur":"EUR","status":"Paid","method":"Wise","note":""},
+    {"id":"t170","date":"2026-10-31","type":"out","cat":"Sent to people","desc":"Sent to a friend","amt":5,"cur":"EUR","status":"Paid","method":"Wise","note":""},
+    {"id":"t171","date":"2026-10-31","type":"in","cat":"Other income","desc":"Wise interest","amt":0.02,"cur":"EUR","status":"Paid","method":"Wise","note":""},
+    {"id":"t172","date":"2026-11-09","type":"in","cat":"Wages","desc":"Helpling job (paid)","amt":34.91,"cur":"EUR","status":"Paid","method":"Wise","note":""},
+    {"id":"t173","date":"2026-11-13","type":"in","cat":"Wages","desc":"GLS pay (shift 26 Oct)","amt":72.82,"cur":"EUR","status":"Paid","method":"N26","note":"4h45 at 15.33 is 72.82, minus about 10 for the vest and hat."},
+    {"id":"t174","date":"2026-11-12","type":"in","cat":"Other income","desc":"Sister: money for the move (added to her loan)","amt":450,"cur":"EUR","status":"Paid","method":"","note":""},
+    {"id":"t175","date":"2026-11-10","type":"out","cat":"Debt repayment","desc":"Klarna: phone cover","amt":10.95,"cur":"EUR","status":"Paid","method":"","note":""},
+    {"id":"t176","date":"2026-11-10","type":"out","cat":"Beer","desc":"Beer at REWE","amt":3.48,"cur":"EUR","status":"Paid","method":"","note":""},
+    {"id":"t177","date":"2026-11-11","type":"out","cat":"Phone","desc":"Network charge","amt":9.95,"cur":"EUR","status":"Paid","method":"","note":""},
+    {"id":"t178","date":"2026-11-11","type":"out","cat":"Beer","desc":"Beer","amt":8,"cur":"EUR","status":"Paid","method":"","note":""},
+    {"id":"t179","date":"2026-11-12","type":"out","cat":"Phone","desc":"Rebtel subscription (calls to Kenya)","amt":5,"cur":"EUR","status":"Paid","method":"","note":""},
+    {"id":"t180","date":"2026-12-07","type":"out","cat":"Rent","desc":"Rent, Hamm room (first month)","amt":300,"cur":"EUR","status":"Planned","method":"Wise","note":""},
+    {"id":"t181","date":"2026-12-07","type":"out","cat":"Miscellaneous","desc":"Deposit, Hamm room","amt":150,"cur":"EUR","status":"Planned","method":"Wise","note":""},
+    {"id":"t182","date":"2026-11-14","type":"out","cat":"Beer","desc":"Beer for the weekend","amt":2.48,"cur":"EUR","status":"Paid","method":"","note":""},
+    {"id":"t183","date":"2026-11-13","type":"out","cat":"Clothes","desc":"Winter shoes (37.98 including 2.99 shipping)","amt":37.98,"cur":"EUR","status":"Paid","method":"Klarna","note":""},
+    {"id":"t184","date":"2026-11-14","type":"out","cat":"Sent to people","desc":"Sent to Dabrat","amt":5,"cur":"EUR","status":"Paid","method":"","note":""},
+    {"id":"t185","date":"2026-11-15","type":"out","cat":"Beer","desc":"Beer","amt":5.5,"cur":"EUR","status":"Paid","method":"","note":""},
+    {"id":"t186","date":"2026-11-18","type":"out","cat":"Miscellaneous","desc":"Library due fee","amt":1.5,"cur":"EUR","status":"Paid","method":"","note":""},
+    {"id":"t187","date":"2026-11-19","type":"out","cat":"Food","desc":"Energy drink","amt":2.84,"cur":"EUR","status":"Paid","method":"","note":""},
+    {"id":"t188","date":"2026-11-19","type":"out","cat":"Beer","desc":"Beer","amt":5.26,"cur":"EUR","status":"Paid","method":"","note":""},
+    {"id":"t189","date":"2026-12-01","type":"in","cat":"Wages","desc":"Helpling job (expected pay)","amt":45.6,"cur":"EUR","status":"Paid","method":"Wise","note":""},
+    {"id":"t190","date":"2026-11-20","type":"out","cat":"Beer","desc":"Beer","amt":5.42,"cur":"EUR","status":"Paid","method":"","note":""},
+    {"id":"t191","date":"2026-11-20","type":"out","cat":"Clothes","desc":"Clothes","amt":14,"cur":"EUR","status":"Paid","method":"","note":""},
+    {"id":"t12014j3","date":"2026-11-24","type":"out","cat":"Beer","desc":"Beer","amt":2.43,"cur":"EUR","status":"Paid","method":"Wise","note":""},
+    {"id":"t1204tja","date":"2026-11-26","type":"out","cat":"Utilities","desc":"Clothes","amt":12.99,"cur":"EUR","status":"Paid","method":"Wise","note":""},
+    {"id":"t1205yad","date":"2026-11-26","type":"out","cat":"Food","desc":"Bread","amt":0.69,"cur":"EUR","status":"Paid","method":"Wise","note":""},
+    {"id":"t1206ac5","date":"2026-11-26","type":"in","cat":"Other income","desc":"Interest","amt":0.45,"cur":"EUR","status":"Paid","method":"Wise","note":""},
+    {"id":"t1207nf4","date":"2026-11-27","type":"out","cat":"Beer","desc":"Beer","amt":2.48,"cur":"EUR","status":"Paid","method":"Wise","note":""},
+    {"id":"t1208m50","date":"2026-11-28","type":"out","cat":"Beer","desc":"Beer","amt":1.24,"cur":"EUR","status":"Paid","method":"Wise","note":""},
+    {"id":"t121565p","date":"2026-12-15","type":"in","cat":"Wages","desc":"GLS Bornheim wages (shift 2 Nov)","amt":76.65,"cur":"EUR","status":"Planned","method":"","note":"Added from Jobs & work: 5 h at €15.33/h","src":"c30"},
+    {"id":"t12168kc","date":"2026-12-15","type":"in","cat":"Wages","desc":"GLS Bornheim wages (shift 3 Nov)","amt":76.65,"cur":"EUR","status":"Planned","method":"","note":"Added from Jobs & work: 5 h at €15.33/h","src":"c31"},
+    {"id":"t1217844","date":"2026-12-15","type":"in","cat":"Wages","desc":"GLS Bornheim wages (shift 5 Nov)","amt":76.65,"cur":"EUR","status":"Planned","method":"","note":"Added from Jobs & work: 5 h at €15.33/h","src":"c32"},
+    {"id":"t1218lg1","date":"2026-12-15","type":"in","cat":"Wages","desc":"GLS Bornheim wages (shift 6 Nov)","amt":76.65,"cur":"EUR","status":"Planned","method":"","note":"Added from Jobs & work: 5 h at €15.33/h","src":"c33"},
+    {"id":"t1219k9g","date":"2026-12-15","type":"in","cat":"Wages","desc":"GLS Bornheim wages (shift 13 Nov)","amt":76.65,"cur":"EUR","status":"Planned","method":"","note":"Added from Jobs & work: 5 h at €15.33/h","src":"c37"},
+    {"id":"t1220dbx","date":"2026-12-15","type":"in","cat":"Wages","desc":"G3 (Spring Valley) wages (shift 24 Nov)","amt":124,"cur":"EUR","status":"Planned","method":"","note":"Added from Jobs & work: 8 h at €15.5/h","src":"c195"},
+    {"id":"t1221xnl","date":"2026-12-15","type":"in","cat":"Wages","desc":"G3 (Spring Valley) wages (shift 27 Nov)","amt":124,"cur":"EUR","status":"Planned","method":"","note":"Added from Jobs & work: 8 h at €15.5/h","src":"c196"},
+    {"id":"t1229oo3","date":"2026-12-15","type":"in","cat":"Wages","desc":"Spring Valley wages (shift 30 Nov)","amt":124,"cur":"EUR","status":"Planned","method":"","note":"Added from Jobs & work: 8 h at €15.5/h","src":"c1210ezi"},
+    {"id":"t1230ri9","date":"2026-11-30","type":"in","cat":"Helping","desc":"Bonus","amt":15,"cur":"EUR","status":"Paid","method":"Wise","note":""},
+    {"id":"t1231d25","date":"2026-11-30","type":"out","cat":"Groceries","desc":"Apples at Rewe","amt":2.99,"cur":"EUR","status":"Paid","method":"Wise","note":""},
+    {"id":"t1232j54","date":"2026-11-30","type":"out","cat":"Beer","desc":"Rewe","amt":1.64,"cur":"EUR","status":"Paid","method":"Wise","note":""},
+    {"id":"t1233xog","date":"2026-12-01","type":"out","cat":"Food","desc":"Breakfast","amt":4.3,"cur":"EUR","status":"Paid","method":"Wise","note":""},
+    {"id":"t12349tv","date":"2026-12-01","type":"out","cat":"Beer","desc":"Rewe","amt":3.49,"cur":"EUR","status":"Paid","method":"Wise","note":""},
+    {"id":"t1238uuf","date":"2027-01-15","type":"in","cat":"Wages","desc":"Spring Valley wages (shift 3 Dec)","amt":125.6,"cur":"EUR","status":"Planned","method":"","note":"Added from Jobs & work: 8 h at €15.7/h","src":"c1209pj4"},
+    {"id":"t1239o04","date":"2026-12-02","type":"in","cat":"Wages","desc":"Wages","amt":0.04,"cur":"EUR","status":"Paid","method":"Wise","note":""},
+    {"id":"t1240m8t","date":"2026-12-03","type":"out","cat":"Entertainment","desc":"Gaming","amt":2.49,"cur":"EUR","status":"Paid","method":"Wise","note":""},
+    {"id":"t1241fuc","date":"2026-12-04","type":"out","cat":"Gift","desc":"Gift","amt":8.05,"cur":"EUR","status":"Paid","method":"Wise","note":""},
+    {"id":"t1242chb","date":"2026-12-09","type":"in","cat":"Helping","desc":"Helping","amt":35,"cur":"EUR","status":"Planned","method":"Wise","note":""},
+    {"id":"t1243g1q","date":"2026-12-06","type":"out","cat":"Food","desc":"Brötchen","amt":2.95,"cur":"EUR","status":"Paid","method":"Wise","note":""},
+    {"id":"t12444j5","date":"2026-12-06","type":"in","cat":"Wages","desc":"Wages","amt":20,"cur":"EUR","status":"Paid","method":"Cash","note":""}
   ],
-  "seq": 2000
+  "seq": 1249
 };
 
-// ============ STATE & HELPERS ============
-const KEY = 'sharkboard_v6'; // New key to force fresh load
+const KEY = 'sharkboard_v7';
 let S, view = 'home';
 const $ = s => document.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -400,51 +399,8 @@ const debtLeft = c => Math.max(0,(+c.f.amount||0)+(+c.f.extra||0)-(c.f.pays||[])
 const uid = p => p+(S.seq=(S.seq||5000)+1)+Math.random().toString(36).slice(2,5);
 let saveT;
 function save(){ clearTimeout(saveT); saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},120); }
-function load(){ 
-  try{const r=localStorage.getItem(KEY); if(r)S=JSON.parse(r)}catch(e){} 
-  if(!S)S=JSON.parse(JSON.stringify(SEED)); 
-  autoCompletePastDue();
-  cleanupOldShifts();
-}
+function load(){ try{const r=localStorage.getItem(KEY); if(r)S=JSON.parse(r)}catch(e){} if(!S)S=JSON.parse(JSON.stringify(SEED)); }
 
-// ============ AUTO-COMPLETE & CLEANUP ============
-function autoCompletePastDue() {
-  const todayStr = today();
-  let changed = false;
-  S.cards.forEach(c => {
-    // Move to Done if past due, NOT done, and NOT entertainment
-    if (c.due && c.due < todayStr && !c.done && c.b !== 'fun') {
-      const board = S.boards.find(b => b.id === c.b);
-      if (board) {
-        const doneList = board.lists.find(l => l.done === 1);
-        if (doneList && c.l !== doneList.id) {
-          c.l = doneList.id;
-          c.done = true;
-          changed = true;
-        }
-      }
-    }
-  });
-  if (changed) save();
-}
-
-function cleanupOldShifts() {
-  const cutoff = new Date();
-  cutoff.setDate(cutoff.getDate() - 30);
-  const cutoffStr = cutoff.getFullYear() + '-' + String(cutoff.getMonth()+1).padStart(2,'0') + '-' + String(cutoff.getDate()).padStart(2,'0');
-  let changed = false;
-  // Delete shifts in 'Shift done' or 'Closed' older than 30 days
-  const toDelete = S.cards.filter(c => c.b === 'jobs' && (c.l === 'jobs_4' || c.l === 'jobs_5') && c.due && c.due < cutoffStr);
-  if (toDelete.length > 0) {
-    const ids = new Set(toDelete.map(c => c.id));
-    S.cards = S.cards.filter(c => !ids.has(c.id));
-    // We intentionally DO NOT delete transactions linked to these shifts
-    changed = true;
-  }
-  if (changed) save();
-}
-
-// ============ CALCULATIONS ============
 function cash(){ let c=+S.settings.opening||0; for(const t of S.tx){ if(t.status==='Paid')continue; const e=toEUR(t.amt,t.cur); c+=t.type==='in'?e:-e; } return c; }
 function debtTotals(){ let eurLeft=0,open=0; for(const c of cardsOf('debts')){ const l=debtLeft(c); eurLeft+=toEUR(l,c.f.cur); if(l>0)open++; } return {eurLeft,open}; }
 function monthKey(off=0){ const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()+off); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
@@ -453,12 +409,13 @@ function totals(list){ let inn=0,out=0,pin=0,pout=0; for(const t of list){ const
 function workStats(){ const days=new Set(); let hrsDone=0,hrsBooked=0; for(const c of cardsOf('jobs')){ if(c.f.jtype!=='Shift')continue; const lst=B('jobs').lists.find(l=>l.id===c.l); const booked=lst&&lst.name==='Shift booked', done=lst&&lst.name==='Shift done'; if(!(booked||done))continue; if(c.due)days.add(c.due); const h=+c.f.hours||0; done?hrsDone+=h:hrsBooked+=h; } return {days:days.size,hrsDone,hrsBooked}; }
 function getFunStats(){ const mus=cardsOf('fun','fun_3'); const mov=cardsOf('fun','fun_4'); return {mTotal:mus.length,mDone:mus.filter(c=>c.done).length,mvTotal:mov.length,mvFin:mov.filter(c=>c.done||c.f.fstatus==='Finished').length,mvWatch:mov.filter(c=>c.f.fstatus==='Watching').length}; }
 function getSoberDays() {
-  const start = new Date('2026-09-16T00:00:00');
+  const d = S.settings.soberDate;
+  if (!d) return 0;
+  const start = new Date(d+'T00:00:00');
   const now = new Date();
   return Math.floor((now - start) / (1000 * 60 * 60 * 24));
 }
 
-// ============ RENDER ============
 function go(v){ view=v; render(); }
 function render(){
   const bottomNavItems = ['home', 'money', 'debts', 'jobs'];
@@ -483,6 +440,7 @@ function renderHome(app){
   const upShifts=cardsOf('jobs').filter(c=>c.f.jtype==='Shift'&&!c.done&&c.due).sort((a,b)=>a.due.localeCompare(b.due));
   const upcoming=S.cards.filter(c=>c.due&&!c.done&&c.b!=='soest'&&c.b!=='ouk'&&dayDiff(c.due)<=45).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,12);
   const soberDays = getSoberDays();
+  const soberDate = S.settings.soberDate;
   const tile=(k,v,s,go,cls='')=>`<button class="tile" onclick="go('${go}')"><div class="k">${k}</div><div class="v ${cls}">${v}</div><div class="s">${s}</div></button>`;
   app.innerHTML=`
     <div class="hello"><h1>Good day, ${esc(S.settings.name)}</h1><p>${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p></div>
@@ -496,7 +454,7 @@ function renderHome(app){
       ${tile('Music',`${fs.mDone}/${fs.mTotal}`,`${fs.mvWatch} watching · ${fs.mvFin} finished`,'fun')}
       ${tile('Soest',`${cp}/${courses.length}`,'courses passed','soest')}
       ${tile('OUK',`${op}/${oku.length}`,'units passed','ouk')}
-      ${tile('Sober Days',soberDays,'Since Sept 16, 2026','home','good')}
+      ${tile('Sober Days', soberDate ? soberDays : 'Set date', soberDate ? 'Since '+soberDate : 'Tap Settings', 'home', 'good')}
     </div>
     <div class="cols">
       <div class="sec"><h2>Upcoming Shifts</h2>${upShifts.length?upShifts.map(c=>{const od=dayDiff(c.due)<0;return `<div class="row-item" onclick="openCardModal('${c.id}')"><div class="grow"><b>${esc(c.t)}</b><small>${fmtDate(c.due)} · ${c.f.hours}h @ €${c.f.wage}</small></div><span class="badge ${od?'overdue':'soon'}">${od?'OVERDUE':dayDiff(c.due)+'d'}</span></div>`}).join(''):'<div class="empty">No upcoming shifts.</div>'}</div>
@@ -547,7 +505,6 @@ function cardHTML(c,b){
   if(k==='course'){body=`<div class="cmeta">${f.status==='Current'?'<span class="chip">Current</span>':''}${f.status==='Passed'?'<span class="chip" style="background:var(--good)">Passed</span>':''}${f.grade?`<span class="badge" style="background:var(--good);color:#fff">Grade ${esc(f.grade)}</span>`:''}</div>`;}
   if(k==='book'&&f.author){body=`<div class="cmeta"><span class="badge">${esc(f.author)}</span></div>`;}
   const chips=(c.labels||[]).map(l=>{let cls='';if(l==='Core')cls='core';if(l==='Elective')cls='elective';if(l==='Shift')cls='shift';if(l==='Other loan'||l==='Family loan')cls='loan';return `<span class="chip ${cls}">${esc(l)}</span>`}).join('');
-  // Only show overdue badge if not in a "Done" or "Closed" list
   let dueHtml = '';
   if(c.due && !c.done) {
      const isClosedList = (b.id === 'jobs' && (c.l === 'jobs_4' || c.l === 'jobs_5')) || (b.id === 'debts' && c.l === 'debts_1');
@@ -558,7 +515,6 @@ function cardHTML(c,b){
   return `<div class="card ${c.done?'done':''}" onclick="openCardModal('${c.id}')">${chips?`<div style="margin-bottom:4px">${chips}</div>`:''}<div class="ct">${esc(c.t)}</div>${body}${dueHtml?`<div class="cmeta" style="margin-top:4px">${dueHtml}</div>`:''}</div>`;
 }
 
-// ============ MODALS ============
 function modal(html){ const r=$('#modal-root'); r.innerHTML=`<div class="scrim" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="x" onclick="closeModal()">✕</button>${html}</div></div>`; }
 function closeModal(){ $('#modal-root').innerHTML=''; }
 function toast(m){ const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),1800); }
@@ -629,11 +585,9 @@ function saveCard(bid,id){
 function deleteCard(id){
   if(!confirm('Delete this card?'))return;
   S.cards=S.cards.filter(c=>c.id!==id);
-  // We intentionally DO NOT delete linked transactions here to preserve money history
   save(); closeModal(); render(); toast('Deleted');
 }
 
-// ============ NEW MONEY MODAL (Matches Screenshot) ============
 let txType = 'out';
 let txCat = 'Food';
 let txAcct = '';
@@ -647,7 +601,6 @@ function openTxModal(id){
   const inCats = ['Wages','Other income','Savings','Helping'];
   const outCats = ['Rent','Food','Groceries','Transport','Tuition','Books','Phone','Utilities','Health','Insurance','Debt repayment','Beer','Clothes','Entertainment','Gift','Sent to people','Bank fees','Miscellaneous'];
   const currentCats = txType === 'in' ? inCats : outCats;
-  // Add custom cats
   (S.settings.cats || []).forEach(c => { if(c.t === txType && !currentCats.includes(c.n)) currentCats.push(c.n); });
 
   modal(`<h2>Add money</h2>
@@ -656,7 +609,7 @@ function openTxModal(id){
       <button class="toggle-btn ${txType==='in'?'active':''}" onclick="setTxType('in')">Money in</button>
     </div>
     <input class="big-amount" id="x_amt" type="number" step="any" placeholder="0" value="${t.amt}">
-    <div class="two f"><div><label>Currency</label><select id="x_cur" onchange="txCur=this.value">${['EUR','KES'].map(x=>`<option ${t.cur===x?'selected':''}>${x}</option>`).join('')}</select></div><div><label>Date</label><input type="date" id="x_date" value="${t.date}"></div></div>
+    <div class="two f"><div><label>Currency</label><select id="x_cur">${['EUR','KES'].map(x=>`<option ${t.cur===x?'selected':''}>${x}</option>`).join('')}</select></div><div><label>Date</label><input type="date" id="x_date" value="${t.date}"></div></div>
     <div class="f"><label>Category</label><div class="cat-pills" id="cat-pills">
       ${currentCats.map(c=>`<button class="cat-pill ${txCat===c?'active':''}" onclick="setTxCat('${c}')">${c}</button>`).join('')}
       <button class="cat-pill add-new" onclick="addNewCat()">+ New category</button>
@@ -669,8 +622,8 @@ function openTxModal(id){
     <div class="foot">${id?'<button class="btn d" onclick="deleteTx(\''+id+'\')">Delete</button>':'<span></span>'}<button class="btn p" onclick="saveTx('${id||''}')">Save</button></div>`);
 }
 
-function setTxType(type) { txType = type; openTxModal(); } // Re-render to update cats
-function setTxCat(cat) { txCat = cat; openTxModal(); } // Re-render to update active pill
+function setTxType(type) { txType = type; openTxModal(); }
+function setTxCat(cat) { txCat = cat; openTxModal(); }
 function setTxAcct(acct) { txAcct = acct; document.getElementById('x_method').value = acct; }
 function addNewCat() {
   const name = prompt('Category name:');
@@ -678,7 +631,7 @@ function addNewCat() {
     if(!S.settings.cats) S.settings.cats = [];
     S.settings.cats.push({n: name, t: txType});
     save();
-    openTxModal(); // Re-render
+    openTxModal();
   }
 }
 
@@ -698,6 +651,7 @@ function showSettings(){
     <div class="two f"><div><label>Name</label><input id="s_name" value="${esc(S.settings.name)}"></div><div><label>KSh per €1</label><input type="number" step="any" id="s_rate" value="${S.settings.rate}"></div></div>
     <div class="two f"><div><label>Move date</label><input type="date" id="s_move" value="${S.settings.moveDate}"></div><div><label>Work-day limit</label><input type="number" id="s_lim" value="${S.settings.workLimit}"></div></div>
     <div class="f"><label>Opening balance (EUR)</label><input type="number" step="any" id="s_open" value="${S.settings.opening||0}"></div>
+    <div class="f"><label>Sober Start Date</label><input type="date" id="s_sober" value="${S.settings.soberDate||''}"><small style="color:var(--ink3)">Set your start date to track days manually.</small></div>
     <div class="f"><label>Backup</label><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="downloadBackup()">⬇ Download JSON</button><button class="btn" onclick="document.getElementById('b_file').click()">⬆ Restore JSON</button><input type="file" id="b_file" accept=".json,.txt" hidden onchange="restoreBackup(this)"></div></div>
     <div class="foot"><button class="btn d" onclick="if(confirm('Reset to default data? This will load your latest backup data.')){localStorage.removeItem('${KEY}');location.reload()}">Reset App</button><button class="btn p" onclick="saveSettings()">Save</button></div>`);
 }
@@ -708,6 +662,7 @@ function saveSettings(){
   S.settings.moveDate=document.getElementById('s_move').value;
   S.settings.workLimit=+document.getElementById('s_lim').value;
   S.settings.opening=+document.getElementById('s_open').value;
+  S.settings.soberDate=document.getElementById('s_sober').value;
   save(); closeModal(); render(); toast('Saved');
 }
 
