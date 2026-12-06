@@ -2,64 +2,72 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>SharkBoard</title>
 <style>
   :root { 
-    --bg: #000000; 
-    --card: #141414; 
-    --border: #333333;
-    --text: #ffffff; 
-    --muted: #888888; 
-    --accent: #FFD700; /* Yellow */
-    --accent-dark: #cca800;
-    --red: #ff4444; 
-    --green: #00cc66; 
+    --bg: #000000; --card: #141414; --col-bg: #1e1e1e; --border: #333333;
+    --text: #ffffff; --muted: #888888; --accent: #FFD700; --red: #ff4444; --green: #00cc66;
   }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 90px; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: -apple-system, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 90px; }
   
-  /* Header */
-  header { padding: 20px; background: var(--card); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
-  h1 { margin: 0; font-size: 20px; color: var(--accent); letter-spacing: 1px; }
-  .icon-btn { background: none; border: none; color: var(--text); font-size: 20px; cursor: pointer; }
+  /* Header & Top Nav */
+  header { padding: 15px; background: var(--card); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 20; }
+  h1 { margin: 0; font-size: 18px; color: var(--accent); letter-spacing: 1px; }
+  
+  .top-nav { display: flex; overflow-x: auto; background: var(--bg); border-bottom: 1px solid var(--border); padding: 10px; gap: 10px; scrollbar-width: none; }
+  .top-nav::-webkit-scrollbar { display: none; }
+  .top-nav button { background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 8px 16px; border-radius: 20px; white-space: nowrap; font-size: 13px; cursor: pointer; }
+  .top-nav button.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: bold; }
 
   /* Layout */
-  .container { padding: 15px; max-width: 800px; margin: 0 auto; }
-  .card { background: var(--card); border: 1px solid var(--border); padding: 15px; border-radius: 12px; margin-bottom: 15px; }
-  .card h3 { margin: 0 0 15px 0; font-size: 16px; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  .container { padding: 15px; max-width: 1000px; margin: 0 auto; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* Dashboard Stats */
+  .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 15px; }
+  .stat { background: var(--card); border: 1px solid var(--border); padding: 15px; border-radius: 12px; text-align: center; }
+  .stat .val { font-size: 20px; font-weight: bold; margin: 5px 0; }
+  .stat .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+
+  /* Kanban Board (Trello Style) */
+  .board-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+  .board-header h2 { margin: 0; font-size: 20px; color: var(--accent); }
+  .btn-clear { background: transparent; border: 1px solid var(--red); color: var(--red); padding: 5px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; }
   
-  /* Stats Grid */
-  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px; }
-  .stat { background: var(--card); border: 1px solid var(--border); padding: 15px 10px; border-radius: 12px; text-align: center; }
-  .stat .val { font-size: 18px; font-weight: bold; margin: 5px 0; }
-  .stat .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
-
-  /* Lists & Items */
-  .list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
-  .list-item:last-child { border: 0; }
-  .item-info b { display: block; font-size: 15px; margin-bottom: 2px; }
-  .item-info small { color: var(--muted); font-size: 12px; }
+  .kanban-board { display: flex; overflow-x: auto; gap: 15px; padding-bottom: 20px; scroll-snap-type: x mandatory; }
+  .kanban-board::-webkit-scrollbar { display: none; }
+  .kanban-col { flex: 0 0 280px; background: var(--col-bg); border-radius: 12px; padding: 12px; scroll-snap-align: start; display: flex; flex-direction: column; max-height: 75vh; }
+  .kanban-col h3 { margin: 0 0 12px 0; font-size: 14px; color: var(--muted); text-transform: uppercase; display: flex; justify-content: space-between; }
+  .kanban-col h3 span { background: var(--border); padding: 2px 8px; border-radius: 10px; font-size: 11px; color: var(--text); }
   
-  /* Trello Board */
-  .trello-board { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; }
-  .trello-col { flex: 0 0 280px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
-  .trello-col h4 { margin: 0 0 10px 0; font-size: 14px; color: var(--accent); text-align: center; }
-  .trello-card { background: #000; border: 1px solid var(--border); padding: 10px; border-radius: 8px; margin-bottom: 8px; font-size: 14px; cursor: pointer; }
-  .trello-card:hover { border-color: var(--accent); }
+  .cards-container { overflow-y: auto; flex: 1; padding-right: 5px; }
+  .cards-container::-webkit-scrollbar { width: 4px; }
+  .cards-container::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
 
-  /* Buttons & Forms */
-  .btn { background: var(--accent); color: #000; border: none; padding: 12px; border-radius: 8px; font-weight: bold; width: 100%; cursor: pointer; font-size: 14px; margin-top: 10px; }
-  .btn:hover { background: var(--accent-dark); }
-  .btn-outline { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
-  input, select, textarea { width: 100%; padding: 12px; margin: 8px 0; background: #000; border: 1px solid var(--border); color: white; border-radius: 8px; font-size: 14px; }
-  input:focus, select:focus { outline: none; border-color: var(--accent); }
+  .k-card { background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 8px; margin-bottom: 10px; cursor: pointer; position: relative; }
+  .k-card:hover { border-color: var(--accent); }
+  .k-card.done { opacity: 0.5; }
+  .k-card.done .k-title { text-decoration: line-through; }
+  .k-title { font-weight: 600; margin-bottom: 8px; font-size: 14px; line-height: 1.3; }
+  .k-meta { font-size: 11px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  
+  /* Labels & Badges */
+  .label { padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: bold; text-transform: uppercase; }
+  .label-core { background: #3b82f6; color: white; }
+  .label-elective { background: #8b5cf6; color: white; }
+  .label-psych { background: #ec4899; color: white; }
+  .label-game { background: #10b981; color: white; }
+  .badge { background: var(--border); padding: 2px 6px; border-radius: 4px; font-size: 10px; color: var(--text); }
+  .badge-grade { background: var(--green); color: #000; }
+  .badge-due { background: var(--red); color: white; }
 
-  /* Navigation */
-  nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); display: flex; overflow-x: auto; padding: 10px 0; border-top: 1px solid var(--border); z-index: 20; scrollbar-width: none; }
-  nav::-webkit-scrollbar { display: none; }
-  nav button { background: none; border: none; color: var(--muted); font-size: 10px; display: flex; flex-direction: column; align-items: center; min-width: 70px; cursor: pointer; padding: 5px; }
-  nav button.active { color: var(--accent); font-weight: bold; }
+  /* Bottom Nav */
+  nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid var(--border); z-index: 20; }
+  nav button { background: none; border: none; color: var(--muted); font-size: 10px; display: flex; flex-direction: column; align-items: center; cursor: pointer; width: 25%; }
+  nav button.active { color: var(--accent); }
   nav button span { font-size: 20px; margin-bottom: 4px; }
 
   /* Modal */
@@ -68,326 +76,293 @@
   .modal-content { background: var(--card); padding: 20px; border-radius: 12px; width: 100%; max-width: 400px; border: 1px solid var(--accent); max-height: 90vh; overflow-y: auto; }
   .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
   .modal-header h3 { margin: 0; color: var(--accent); }
-
-  /* Utilities */
-  .text-red { color: var(--red); }
-  .text-green { color: var(--green); }
-  .text-yellow { color: var(--accent); }
-  .hidden { display: none; }
+  input, select, textarea { width: 100%; padding: 12px; margin: 8px 0; background: #000; border: 1px solid var(--border); color: white; border-radius: 8px; font-size: 14px; }
+  .btn { background: var(--accent); color: #000; border: none; padding: 12px; border-radius: 8px; font-weight: bold; width: 100%; cursor: pointer; margin-top: 10px; }
+  .btn-red { background: var(--red); color: white; }
 </style>
 </head>
 <body>
 
 <header>
-  <h1 id="header-title">SHARKBOARD</h1>
-  <button class="icon-btn" onclick="showView('settings')">⚙️</button>
+  <h1>SHARKBOARD</h1>
+  <button onclick="showPage('settings')" style="background:none; border:none; color:white; font-size:20px;">⚙️</button>
 </header>
 
-<div id="app" class="container"></div>
+<!-- Top Navigation for Boards -->
+<div class="top-nav" id="top-nav">
+  <button onclick="showBoard('prio')" id="nav-prio">Priorities</button>
+  <button onclick="showBoard('moving')" id="nav-moving">Moving</button>
+  <button onclick="showBoard('jobs')" id="nav-jobs">Shifts</button>
+  <button onclick="showBoard('bills')" id="nav-bills">Bills</button>
+  <button onclick="showBoard('soest')" id="nav-soest">Studies: Soest</button>
+  <button onclick="showBoard('ouk')" id="nav-ouk">Studies: OUK</button>
+  <button onclick="showBoard('books')" id="nav-books">Books</button>
+  <button onclick="showBoard('fun')" id="nav-fun">Entertainment</button>
+</div>
 
-<nav id="main-nav">
-  <button onclick="showView('home')" id="nav-home" class="active"><span>🏠</span>Home</button>
-  <button onclick="showView('money')" id="nav-money"><span>💰</span>Money</button>
-  <button onclick="showView('priorities')" id="nav-priorities"><span>🎯</span>Priorities</button>
-  <button onclick="showView('shifts')" id="nav-shifts"><span>💼</span>Shifts</button>
-  <button onclick="showView('debts')" id="nav-debts"><span>📉</span>Debts</button>
-  <button onclick="showView('goals')" id="nav-goals"><span>🎯</span>Goals</button>
-  <button onclick="showView('bills')" id="nav-bills"><span>📅</span>Bills</button>
-  <button onclick="showView('studies')" id="nav-studies"><span>🎓</span>Studies</button>
-  <button onclick="showView('entertainment')" id="nav-entertainment"><span>🎬</span>Ent</button>
+<div class="container">
+  <!-- HOME PAGE -->
+  <div id="page-home" class="page active">
+    <div class="stat-grid">
+      <div class="stat"><div class="lbl">Balance</div><div class="val" style="color:var(--green)">€445.91</div></div>
+      <div class="stat"><div class="lbl">Debts</div><div class="val" style="color:var(--red)">€2,857</div></div>
+    </div>
+    <div style="background:var(--card); padding:15px; border-radius:12px; border:1px solid var(--border);">
+      <h3 style="margin-top:0; color:var(--accent)">Welcome Back</h3>
+      <p style="color:var(--muted)">Use the top menu to access your boards. Use the bottom menu for Money and Settings.</p>
+    </div>
+  </div>
+
+  <!-- MONEY PAGE -->
+  <div id="page-money" class="page">
+    <div class="stat-grid">
+      <div class="stat"><div class="lbl">Income</div><div class="val" style="color:var(--green)">€590</div></div>
+      <div class="stat"><div class="lbl">Spent</div><div class="val" style="color:var(--red)">€115</div></div>
+    </div>
+    <div style="background:var(--card); padding:15px; border-radius:12px; border:1px solid var(--border);">
+      <h3 style="margin-top:0; color:var(--accent)">Recent Transactions</h3>
+      <div id="tx-list"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS PAGE -->
+  <div id="page-settings" class="page">
+    <div style="background:var(--card); padding:15px; border-radius:12px; border:1px solid var(--border);">
+      <h3 style="color:var(--accent)">Settings</h3>
+      <button class="btn" onclick="downloadBackup()">Download Backup</button>
+      <button class="btn btn-red" onclick="if(confirm('Reset all data?')){localStorage.removeItem('sharkboard_v4');location.reload()}">Reset App</button>
+    </div>
+  </div>
+
+  <!-- BOARD PAGE (Dynamic) -->
+  <div id="page-board" class="page">
+    <div class="board-header">
+      <h2 id="board-title">Board Name</h2>
+      <button id="btn-clear-board" class="btn-clear" style="display:none;" onclick="clearCurrentBoard()">🗑️ Clear Board</button>
+    </div>
+    <div class="kanban-board" id="kanban-container">
+      <!-- Columns injected here -->
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav>
+  <button onclick="showPage('home')" id="bnav-home" class="active"><span>🏠</span>Home</button>
+  <button onclick="showPage('money')" id="bnav-money"><span>💰</span>Money</button>
+  <button onclick="openAddModal()" id="bnav-add"><span>➕</span>Add</button>
+  <button onclick="showPage('settings')" id="bnav-settings"><span>⚙️</span>Settings</button>
 </nav>
 
-<!-- Modal -->
+<!-- Add/Edit Modal -->
 <div id="modal" class="modal-overlay">
   <div class="modal-content">
     <div class="modal-header">
-      <h3 id="modal-title">Edit</h3>
-      <button class="icon-btn" onclick="closeModal()">✕</button>
+      <h3 id="modal-title">Add Item</h3>
+      <button onclick="closeModal()" style="background:none; border:none; color:white; font-size:20px;">✕</button>
     </div>
     <div id="modal-body"></div>
     <button class="btn" id="modal-save">Save</button>
-    <button class="btn btn-outline" id="modal-delete" style="margin-top:10px; display:none;">Delete</button>
+    <button class="btn btn-red" id="modal-delete" style="display:none;">Delete</button>
   </div>
 </div>
 
 <script>
-// --- YOUR REAL DATA FROM JSON ---
+// --- DATA ---
 const SEED = {
-  "settings": { "rate": 142.775, "opening": 0, "name": "Sharman" },
-  "boards": [
-    { "id": "prio", "name": "Priorities", "lists": [{ "id": "prio_0", "name": "To do" }, { "id": "prio_1", "name": "In progress" }, { "id": "prio_2", "name": "Done" }] },
-    { "id": "debts", "name": "Debts", "lists": [{ "id": "debts_0", "name": "Open" }, { "id": "debts_1", "name": "Cleared" }] },
-    { "id": "goals", "name": "Savings goals", "lists": [{ "id": "goals_0", "name": "Saving" }, { "id": "goals_1", "name": "Reached" }] },
-    { "id": "jobs", "name": "Jobs", "lists": [{ "id": "jobs_3", "name": "Booked" }, { "id": "jobs_4", "name": "Done" }] },
-    { "id": "bills", "name": "Bills", "lists": [{ "id": "bills_0", "name": "Upcoming" }, { "id": "bills_1", "name": "Done" }] },
-    { "id": "soest", "name": "Soest", "lists": [{ "id": "soest_0", "name": "Current" }, { "id": "soest_1", "name": "Planned" }] },
-    { "id": "ouk", "name": "OUK", "lists": [{ "id": "ouk_0", "name": "Passed" }, { "id": "ouk_2", "name": "Planned" }] },
-    { "id": "fun", "name": "Entertainment", "lists": [{ "id": "fun_0", "name": "Podcasts" }, { "id": "fun_1", "name": "Games" }, { "id": "fun_3", "name": "Music" }, { "id": "fun_4", "name": "Movies & Series" }] }
+  boards: [
+    { id: 'prio', name: 'Priorities', lists: [{id:'l1', name:'To do'}, {id:'l2', name:'In progress'}, {id:'l3', name:'Done'}] },
+    { id: 'moving', name: 'Moving', lists: [{id:'m1', name:'Documents & admin'}, {id:'m2', name:'Buy for the room'}, {id:'m3', name:'Update my address'}, {id:'m4', name:'Done'}] },
+    { id: 'jobs', name: 'Shifts', lists: [{id:'j1', name:'Interested'}, {id:'j2', name:'Applied'}, {id:'j3', name:'Interview'}, {id:'j4', name:'Shift booked'}, {id:'j5', name:'Shift done'}] },
+    { id: 'bills', name: 'Bills', lists: [{id:'b1', name:'Upcoming'}, {id:'b2', name:'Done'}] },
+    { id: 'soest', name: 'Studies: Soest', lists: [{id:'s1', name:'Semester 1'}, {id:'s2', name:'Semester 2'}, {id:'s3', name:'Semester 3'}, {id:'s4', name:'Semester 4'}, {id:'s5', name:'Semester 5'}, {id:'s6', name:'Semester 6'}, {id:'s7', name:'Semester 7'}] },
+    { id: 'ouk', name: 'Studies: OUK', lists: [{id:'o1', name:'Year 1 Sem 1'}, {id:'o2', name:'Year 1 Sem 2'}, {id:'o3', name:'Year 2 Sem 1'}, {id:'o4', name:'Year 2 Sem 2'}, {id:'o5', name:'Year 3 Sem 1'}, {id:'o6', name:'Year 4 Sem 1'}] },
+    { id: 'books', name: 'Books', lists: [{id:'bk1', name:'To buy'}, {id:'bk2', name:'Reading'}, {id:'bk3', name:'Finished'}] },
+    { id: 'fun', name: 'Entertainment', lists: [{id:'f1', name:'Podcasts'}, {id:'f2', name:'Games'}, {id:'f3', name:'Watch later'}, {id:'f4', name:'Music this week'}, {id:'f5', name:'Movies & series'}] }
   ],
-  "cards": [
-    { "id": "c1", "b": "prio", "l": "prio_1", "t": "Secure housing", "done": false, "f": {} },
-    { "id": "c2", "b": "prio", "l": "prio_0", "t": "Follow up WG-Gesucht", "done": false, "f": {} },
-    { "id": "c10", "b": "debts", "l": "debts_0", "t": "Shilla", "done": false, "f": { "amount": 35000, "cur": "KES" } },
-    { "id": "c11", "b": "debts", "l": "debts_0", "t": "Edu", "done": false, "f": { "amount": 45500, "cur": "KES" } },
-    { "id": "c17", "b": "debts", "l": "debts_0", "t": "Sister", "done": false, "f": { "amount": 2095, "cur": "EUR" } },
-    { "id": "c20", "b": "debts", "l": "debts_0", "t": "Klarna (phone)", "done": false, "f": { "amount": 306.98, "cur": "EUR" } },
-    { "id": "c24", "b": "goals", "l": "goals_0", "t": "Move fund", "done": false, "f": { "target": 1000, "saved": 400 } },
-    { "id": "c25", "b": "goals", "l": "goals_0", "t": "Südwestfalen fee", "done": false, "f": { "target": 340, "saved": 0 } },
-    { "id": "c29", "b": "jobs", "l": "jobs_4", "t": "GLS Bornheim", "due": "2026-10-26", "done": true, "f": { "jtype": "Shift", "wage": 15.33, "hours": 4.75 } },
-    { "id": "c195", "b": "jobs", "l": "jobs_4", "t": "G3 (Spring Valley)", "due": "2026-11-24", "done": true, "f": { "jtype": "Shift", "wage": 15.5, "hours": 8 } },
-    { "id": "c1209pj4", "b": "jobs", "l": "jobs_4", "t": "Spring Valley", "due": "2026-12-03", "done": true, "f": { "jtype": "Shift", "wage": 15.7, "hours": 8 } },
-    { "id": "c40", "b": "bills", "l": "bills_0", "t": "OUK registration", "due": "2027-01-01", "done": false, "f": { "amount": 7900, "cur": "KES" } },
-    { "id": "c45", "b": "bills", "l": "bills_0", "t": "Klarna: phone", "due": "2027-01-05", "done": false, "f": { "amount": 306.98, "cur": "EUR" } },
-    { "id": "c82", "b": "soest", "l": "soest_0", "t": "Business Admin I", "done": false, "f": { "status": "Current" } },
-    { "id": "c122", "b": "ouk", "l": "ouk_0", "t": "CSC 101 Computing", "done": true, "f": { "grade": "D" } },
-    { "id": "c12234tv", "b": "fun", "l": "fun_3", "t": "Dopamine Chamber", "done": true, "f": { "ftype": "Album", "artist": "Fontaines D.C" } },
-    { "id": "c1214zqg", "b": "fun", "l": "fun_4", "t": "Mr Robot", "done": false, "f": { "ftype": "Series", "fstatus": "Watching" } },
-    { "id": "c197", "b": "fun", "l": "fun_1", "t": "PUBG", "done": false, "f": { "ftype": "Game" } }
+  cards: [
+    // Moving
+    { id: '1', b: 'moving', l: 'm1', t: 'Wohnungsgeberbestätigung', done: false, f: { label: 'Document' } },
+    { id: '2', b: 'moving', l: 'm2', t: 'Duvet and pillow', done: false, f: { label: 'Bedroom' } },
+    { id: '3', b: 'moving', l: 'm3', t: 'N26', done: false, f: { label: 'Address' } },
+    // Soest
+    { id: '4', b: 'soest', l: 's1', t: 'International English Communication', done: false, f: { label: 'Core', status: 'Current' } },
+    { id: '5', b: 'soest', l: 's1', t: 'Business Administration I', done: false, f: { label: 'Core', status: 'Current' } },
+    { id: '6', b: 'soest', l: 's4', t: 'BA Elective', done: false, f: { label: 'Elective' } },
+    // OUK
+    { id: '7', b: 'ouk', l: 'o1', t: 'CSC 101 Introduction to Computing', done: true, f: { label: 'Core', grade: 'D' } },
+    { id: '8', b: 'ouk', l: 'o1', t: 'MAT 101 Foundations of Mathematics', done: true, f: { label: 'Core', grade: 'B' } },
+    { id: '9', b: 'ouk', l: 'o3', t: 'CSC 201 Computer Forensics', done: false, f: { label: 'Core' } },
+    // Books
+    { id: '10', b: 'books', l: 'bk2', t: 'Grit', done: false, f: { label: 'Psychology' } },
+    // Fun
+    { id: '11', b: 'fun', l: 'f2', t: 'PUBG', done: false, f: { label: 'Game', time: '0 min' } },
+    { id: '12', b: 'fun', l: 'f4', t: 'Dopamine Chamber', done: true, f: { label: 'Album', artist: 'Fontaines D.C' } },
+    { id: '13', b: 'fun', l: 'f5', t: 'Mr Robot', done: false, f: { label: 'Series', status: 'Watching' } }
   ],
-  "tx": [
-    { "id": "t164", "date": "2026-10-23", "type": "in", "cat": "Wages", "desc": "Helpling job", "amt": 33.02, "cur": "EUR", "status": "Paid" },
-    { "id": "t173", "date": "2026-11-13", "type": "in", "cat": "Wages", "desc": "GLS pay", "amt": 72.82, "cur": "EUR", "status": "Paid" },
-    { "id": "t189", "date": "2026-12-01", "type": "in", "cat": "Wages", "desc": "Helpling job", "amt": 45.6, "cur": "EUR", "status": "Paid" },
-    { "id": "t165", "date": "2026-10-31", "type": "out", "cat": "Debt", "desc": "I&M loan", "amt": 734, "cur": "KES", "status": "Paid" },
-    { "id": "t175", "date": "2026-11-10", "type": "out", "cat": "Debt", "desc": "Klarna cover", "amt": 10.95, "cur": "EUR", "status": "Paid" },
-    { "id": "t180", "date": "2026-12-07", "type": "out", "cat": "Rent", "desc": "Hamm room", "amt": 300, "cur": "EUR", "status": "Planned" },
-    { "id": "t176", "date": "2026-11-10", "type": "out", "cat": "Beer", "desc": "REWE", "amt": 3.48, "cur": "EUR", "status": "Paid" }
+  tx: [
+    { id: 't1', date: '2026-11-13', desc: 'GLS pay', amt: 72.82, type: 'in', cat: 'Wages' },
+    { id: 't2', date: '2026-11-10', desc: 'Klarna cover', amt: 10.95, type: 'out', cat: 'Debt' }
   ]
 };
 
-let data = JSON.parse(localStorage.getItem('sharkboard_v3')) || SEED;
-const save = () => localStorage.setItem('sharkboard_v3', JSON.stringify(data));
-const fmt = (n, c) => c === 'KES' ? 'KSh ' + Math.round(n).toLocaleString() : '€' + n.toFixed(2);
-const toEUR = (amt, cur) => cur === 'KES' ? amt / data.settings.rate : amt;
-let currentEdit = null;
+let data = JSON.parse(localStorage.getItem('sharkboard_v4')) || SEED;
+const save = () => localStorage.setItem('sharkboard_v4', JSON.stringify(data));
+let currentBoardId = null;
+let currentEditCard = null;
 
 // --- NAVIGATION ---
-function showView(view) {
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + pageId).classList.add('active');
   document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-  const btn = document.getElementById('nav-' + view);
+  const btn = document.getElementById('bnav-' + pageId);
   if(btn) btn.classList.add('active');
-  document.getElementById('header-title').innerText = view.toUpperCase();
-  document.getElementById('app').innerHTML = '';
   
-  if (view === 'home') renderHome();
-  else if (view === 'money') renderMoney();
-  else if (view === 'priorities') renderTrello('prio');
-  else if (view === 'shifts') renderList('jobs', 'Shifts & Work');
-  else if (view === 'debts') renderList('debts', 'Debts & Loans', true);
-  else if (view === 'goals') renderList('goals', 'Savings Goals');
-  else if (view === 'bills') renderList('bills', 'Bills & Dates');
-  else if (view === 'studies') renderStudies();
-  else if (view === 'entertainment') renderEntertainment();
-  else if (view === 'settings') renderSettings();
+  if(pageId === 'money') renderTransactions();
 }
 
-// --- VIEWS ---
-function renderHome() {
-  const bal = getBalance();
-  const app = document.getElementById('app');
-  app.innerHTML = `
-    <div class="stat-grid">
-      <div class="stat"><div class="lbl">Balance</div><div class="val text-${bal<0?'red':'green'}">${fmt(bal, 'EUR')}</div></div>
-      <div class="stat"><div class="lbl">Debts</div><div class="val text-red">${fmt(getTotalDebt(), 'EUR')}</div></div>
-      <div class="stat"><div class="lbl">Saved</div><div class="val text-yellow">${fmt(getTotalSaved(), 'EUR')}</div></div>
-    </div>
-    <div class="card"><h3>Quick Actions</h3>
-      <button class="btn" onclick="showView('money')">Log Transaction</button>
-      <button class="btn btn-outline" onclick="showView('priorities')">View Priorities</button>
-    </div>
-  `;
-}
-
-function renderMoney() {
-  const now = new Date().toISOString().slice(0, 7); // YYYY-MM
-  const monthTx = data.tx.filter(t => t.date.startsWith(now));
-  const income = monthTx.filter(t => t.type === 'in' && t.status === 'Paid').reduce((s, t) => s + toEUR(t.amt, t.cur), 0);
-  const spent = monthTx.filter(t => t.type === 'out' && t.status === 'Paid').reduce((s, t) => s + toEUR(t.amt, t.cur), 0);
-  const left = income - spent;
-
-  let html = `
-    <div class="stat-grid">
-      <div class="stat"><div class="lbl">Income</div><div class="val text-green">${fmt(income, 'EUR')}</div></div>
-      <div class="stat"><div class="lbl">Spent</div><div class="val text-red">${fmt(spent, 'EUR')}</div></div>
-      <div class="stat"><div class="lbl">Left</div><div class="val text-yellow">${fmt(left, 'EUR')}</div></div>
-    </div>
-    <div class="card"><h3>Transactions</h3>
-      <button class="btn" onclick="openTxModal()">+ Add Transaction</button>
-      ${data.tx.slice().reverse().map(t => `
-        <div class="list-item" onclick="openTxModal('${t.id}')">
-          <div class="item-info"><b>${t.desc}</b><small>${t.date} · ${t.cat}</small></div>
-          <div class="${t.type==='in'?'text-green':'text-red'}" style="font-weight:bold">${t.type==='in'?'+':'-'}${fmt(t.amt, t.cur)}</div>
-        </div>
-      `).join('')}
-    </div>
-  `;
-  document.getElementById('app').innerHTML = html;
-}
-
-function renderTrello(boardId) {
+function showBoard(boardId) {
+  currentBoardId = boardId;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-board').classList.add('active');
+  document.querySelectorAll('.top-nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('nav-' + boardId).classList.add('active');
+  
   const board = data.boards.find(b => b.id === boardId);
-  let html = `<button class="btn" onclick="openCardModal('${boardId}')" style="margin-bottom:15px">+ Add Priority</button><div class="trello-board">`;
+  document.getElementById('board-title').innerText = board.name;
+  
+  // Show clear button only for Moving
+  document.getElementById('btn-clear-board').style.display = boardId === 'moving' ? 'block' : 'none';
+  
+  renderKanban(board);
+}
+
+// --- RENDERING ---
+function renderKanban(board) {
+  const container = document.getElementById('kanban-container');
+  container.innerHTML = '';
   
   board.lists.forEach(list => {
-    const cards = data.cards.filter(c => c.b === boardId && c.l === list.id);
-    html += `<div class="trello-col"><h4>${list.name} (${cards.length})</h4>`;
-    cards.forEach(c => {
-      html += `<div class="trello-card" onclick="openCardModal('${boardId}', '${c.id}')">${c.t}</div>`;
-    });
-    html += `</div>`;
-  });
-  html += `</div>`;
-  document.getElementById('app').innerHTML = html;
-}
-
-function renderList(boardId, title, isDebt = false) {
-  const board = data.boards.find(b => b.id === boardId);
-  const items = data.cards.filter(c => c.b === boardId);
-  
-  let html = `<button class="btn" onclick="openCardModal('${boardId}')" style="margin-bottom:15px">+ Add ${title.slice(0,-1)}</button>`;
-  
-  board.lists.forEach(list => {
-    const listItems = items.filter(c => c.l === list.id);
-    if(listItems.length === 0) return;
-    html += `<div class="card"><h3>${list.name}</h3>`;
-    listItems.forEach(c => {
-      let sub = '';
-      if(boardId === 'debts') sub = `${fmt(c.f.amount||0, c.f.cur||'EUR')}`;
-      if(boardId === 'goals') sub = `${fmt(c.f.saved||0, 'EUR')} / ${fmt(c.f.target||0, 'EUR')}`;
-      if(boardId === 'bills') sub = `${c.due || ''} · ${fmt(c.f.amount||0, c.f.cur||'EUR')}`;
-      if(boardId === 'jobs') sub = `${c.due || ''} · ${c.f.hours||0}h @ €${c.f.wage||0}`;
+    const cards = data.cards.filter(c => c.b === board.id && c.l === list.id);
+    const col = document.createElement('div');
+    col.className = 'kanban-col';
+    col.innerHTML = `<h3>${list.name} <span>${cards.length}</span></h3><div class="cards-container" id="col-${list.id}"></div><button class="btn" style="padding:8px; font-size:12px; margin-top:5px;" onclick="openAddCard('${board.id}', '${list.id}')">+ Add Card</button>`;
+    container.appendChild(col);
+    
+    const cardContainer = col.querySelector('.cards-container');
+    cards.forEach(card => {
+      const el = document.createElement('div');
+      el.className = 'k-card ' + (card.done ? 'done' : '');
+      el.onclick = () => openEditCard(card.id);
       
-      html += `<div class="list-item" onclick="openCardModal('${boardId}', '${c.id}')">
-        <div class="item-info"><b class="${isDebt?'text-red':''}">${c.t}</b><small>${sub}</small></div>
-        <div>${c.done ? '✅' : '⏳'}</div>
-      </div>`;
+      let metaHtml = '';
+      if(card.f.label) {
+        let labelClass = 'label-core';
+        if(card.f.label === 'Elective') labelClass = 'label-elective';
+        if(card.f.label === 'Psychology') labelClass = 'label-psych';
+        if(card.f.label === 'Game') labelClass = 'label-game';
+        metaHtml += `<span class="label ${labelClass}">${card.f.label}</span>`;
+      }
+      if(card.f.status) metaHtml += `<span class="badge">${card.f.status}</span>`;
+      if(card.f.grade) metaHtml += `<span class="badge badge-grade">Grade ${card.f.grade}</span>`;
+      if(card.f.time) metaHtml += `<span class="badge">${card.f.time}</span>`;
+      if(card.f.artist) metaHtml += `<span class="badge">${card.f.artist}</span>`;
+      
+      el.innerHTML = `<div class="k-title">${card.t}</div><div class="k-meta">${metaHtml}</div>`;
+      cardContainer.appendChild(el);
     });
-    html += `</div>`;
   });
-  document.getElementById('app').innerHTML = html;
 }
 
-function renderStudies() {
-  const soest = data.cards.filter(c => c.b === 'soest');
-  const ouk = data.cards.filter(c => c.b === 'ouk');
-  let html = `<div class="card"><h3>Südwestfalen (Soest)</h3>${soest.map(c => `<div class="list-item"><div class="item-info"><b>${c.t}</b><small>${c.f.status||''}</small></div><div>${c.done?'✅':''}</div></div>`).join('')}</div>`;
-  html += `<div class="card"><h3>Open University (OUK)</h3>${ouk.map(c => `<div class="list-item"><div class="item-info"><b>${c.t}</b><small>Grade: ${c.f.grade||'-'}</small></div><div>${c.done?'✅':''}</div></div>`).join('')}</div>`;
-  document.getElementById('app').innerHTML = html;
-}
-
-function renderEntertainment() {
-  const board = data.boards.find(b => b.id === 'fun');
-  let html = '';
-  board.lists.forEach(list => {
-    const items = data.cards.filter(c => c.b === 'fun' && c.l === list.id);
-    if(items.length === 0) return;
-    html += `<div class="card"><h3>${list.name}</h3>`;
-    items.forEach(c => {
-      let sub = c.f.artist ? c.f.artist : (c.f.fstatus || '');
-      html += `<div class="list-item" onclick="openCardModal('fun', '${c.id}')"><div class="item-info"><b>${c.t}</b><small>${sub}</small></div><div>${c.done?'✅':'⏳'}</div></div>`;
-    });
-    html += `</div>`;
-  });
-  document.getElementById('app').innerHTML = html;
-}
-
-function renderSettings() {
-  document.getElementById('app').innerHTML = `
-    <div class="card"><h3>Data</h3>
-      <p style="color:var(--muted)">Data saves automatically to this browser.</p>
-      <button class="btn" onclick="downloadBackup()">Download Backup</button>
-      <button class="btn btn-outline" style="margin-top:10px; color:var(--red); border-color:var(--red)" onclick="if(confirm('Reset?')){localStorage.removeItem('sharkboard_v3');location.reload()}">Reset App</button>
+function renderTransactions() {
+  const list = document.getElementById('tx-list');
+  list.innerHTML = data.tx.map(t => `
+    <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border);">
+      <div><b>${t.desc}</b><br><small style="color:var(--muted)">${t.date} · ${t.cat}</small></div>
+      <div style="color:${t.type==='in'?'var(--green)':'var(--red)'}; font-weight:bold">${t.type==='in'?'+':'-'}€${t.amt}</div>
     </div>
-  `;
+  `).join('');
 }
 
-// --- HELPERS ---
-function getBalance() {
-  let bal = data.settings.opening || 0;
-  data.tx.forEach(t => { if (t.status === 'Paid') bal += t.type === 'in' ? toEUR(t.amt, t.cur) : -toEUR(t.amt, t.cur); });
-  return bal;
-}
-function getTotalDebt() { return data.cards.filter(c => c.b === 'debts' && !c.done).reduce((s, c) => s + toEUR(c.f.amount||0, c.f.cur||'EUR'), 0); }
-function getTotalSaved() { return data.cards.filter(c => c.b === 'goals').reduce((s, c) => s + (c.f.saved||0), 0); }
-
-// --- MODALS ---
-function closeModal() { document.getElementById('modal').classList.remove('open'); }
-function openTxModal(id) {
-  currentEdit = { type: 'tx', id: id || null };
-  const tx = id ? data.tx.find(t => t.id === id) : { desc:'', amt:'', type:'out', cat:'Food', date: new Date().toISOString().split('T')[0], cur:'EUR', status:'Paid' };
-  document.getElementById('modal-title').innerText = id ? 'Edit Transaction' : 'Add Transaction';
-  document.getElementById('modal-delete').style.display = id ? 'block' : 'none';
-  document.getElementById('modal-delete').onclick = () => { data.tx = data.tx.filter(t => t.id !== id); save(); closeModal(); showView('money'); };
-  document.getElementById('modal-body').innerHTML = `
-    <input id="f-desc" placeholder="Description" value="${tx.desc}">
-    <input id="f-amt" type="number" step="0.01" placeholder="Amount" value="${tx.amt}">
-    <select id="f-type"><option value="in" ${tx.type==='in'?'selected':''}>Income</option><option value="out" ${tx.type==='out'?'selected':''}>Expense</option></select>
-    <input id="f-cat" placeholder="Category" value="${tx.cat}">
-    <input id="f-date" type="date" value="${tx.date}">
-    <select id="f-status"><option ${tx.status==='Paid'?'selected':''}>Paid</option><option ${tx.status==='Planned'?'selected':''}>Planned</option></select>
-  `;
-  document.getElementById('modal-save').onclick = saveTx;
-  document.getElementById('modal').classList.add('open');
-}
-
-function saveTx() {
-  const desc = document.getElementById('f-desc').value;
-  const amt = parseFloat(document.getElementById('f-amt').value);
-  if (!desc || !amt) return alert('Fill fields');
-  const newTx = { id: currentEdit.id || 't'+Date.now(), desc, amt, type: document.getElementById('f-type').value, cat: document.getElementById('f-cat').value, date: document.getElementById('f-date').value, cur: 'EUR', status: document.getElementById('f-status').value };
-  if (currentEdit.id) { const idx = data.tx.findIndex(t => t.id === currentEdit.id); data.tx[idx] = newTx; } else { data.tx.push(newTx); }
-  save(); closeModal(); showView('money');
-}
-
-function openCardModal(boardId, id) {
-  currentEdit = { type: 'card', board: boardId, id: id || null };
-  const board = data.boards.find(b => b.id === boardId);
-  const card = id ? data.cards.find(c => c.id === id) : { t:'', b:boardId, l: board.lists[0].id, done:false, f:{} };
-  
-  document.getElementById('modal-title').innerText = id ? 'Edit Item' : 'Add Item';
-  document.getElementById('modal-delete').style.display = id ? 'block' : 'none';
-  document.getElementById('modal-delete').onclick = () => { data.cards = data.cards.filter(c => c.id !== id); save(); closeModal(); showView(document.querySelector('nav button.active').id.replace('nav-','')); };
-  
-  let html = `<input id="f-t" placeholder="Title" value="${card.t}">`;
-  html += `<label style="color:var(--muted); font-size:12px">Move to List:</label><select id="f-l">`;
-  board.lists.forEach(l => html += `<option value="${l.id}" ${card.l===l.id?'selected':''}>${l.name}</option>`);
-  html += `</select>`;
-  
-  if (boardId === 'jobs') {
-    html += `<input id="f-due" type="date" value="${card.due||''}"><input id="f-hours" type="number" placeholder="Hours" value="${card.f.hours||''}"><input id="f-wage" type="number" placeholder="Wage" value="${card.f.wage||''}">`;
-  } else if (boardId === 'debts' || boardId === 'bills') {
-    html += `<input id="f-amt" type="number" placeholder="Amount" value="${card.f.amount||''}"><select id="f-cur"><option ${card.f.cur==='EUR'?'selected':''}>EUR</option><option ${card.f.cur==='KES'?'selected':''}>KES</option></select>`;
-  } else if (boardId === 'goals') {
-    html += `<input id="f-target" type="number" placeholder="Target" value="${card.f.target||''}"><input id="f-saved" type="number" placeholder="Saved" value="${card.f.saved||''}">`;
-  } else if (boardId === 'fun') {
-    html += `<input id="f-artist" placeholder="Artist/Platform" value="${card.f.artist||card.f.platform||''}"><select id="f-status"><option ${card.f.fstatus==='Want to watch'?'selected':''}>Want to watch</option><option ${card.f.fstatus==='Watching'?'selected':''}>Watching</option><option ${card.f.fstatus==='Finished'?'selected':''}>Finished</option></select>`;
+// --- ACTIONS ---
+function clearCurrentBoard() {
+  if(confirm('Delete all cards in this board?')) {
+    data.cards = data.cards.filter(c => c.b !== currentBoardId);
+    save();
+    showBoard(currentBoardId);
   }
-  
-  document.getElementById('modal-body').innerHTML = html;
-  document.getElementById('modal-save').onclick = () => saveCard(boardId);
+}
+
+function openAddCard(boardId, listId) {
+  currentEditCard = null;
+  document.getElementById('modal-title').innerText = 'Add Card';
+  document.getElementById('modal-delete').style.display = 'none';
+  document.getElementById('modal-body').innerHTML = `
+    <input id="f-title" placeholder="Title">
+    <input id="f-label" placeholder="Label (e.g. Core, Game, Album)">
+    <input id="f-status" placeholder="Status/Grade (Optional)">
+  `;
+  document.getElementById('modal-save').onclick = () => {
+    const title = document.getElementById('f-title').value;
+    if(!title) return alert('Title required');
+    data.cards.push({
+      id: 'c'+Date.now(), b: boardId, l: listId, t: title, done: false,
+      f: { label: document.getElementById('f-label').value, status: document.getElementById('f-status').value }
+    });
+    save(); closeModal(); showBoard(boardId);
+  };
   document.getElementById('modal').classList.add('open');
 }
 
-function saveCard(boardId) {
-  const t = document.getElementById('f-t').value;
-  if (!t) return alert('Title required');
-  const cardData = { id: currentEdit.id || 'c'+Date.now(), b: boardId, l: document.getElementById('f-l').value, t, done: false };
-  if (boardId === 'jobs') { cardData.due = document.getElementById('f-due').value; cardData.f = { hours: parseFloat(document.getElementById('f-hours').value), wage: parseFloat(document.getElementById('f-wage').value) }; }
-  else if (boardId === 'debts' || boardId === 'bills') { cardData.f = { amount: parseFloat(document.getElementById('f-amt').value), cur: document.getElementById('f-cur').value }; }
-  else if (boardId === 'goals') { cardData.f = { target: parseFloat(document.getElementById('f-target').value), saved: parseFloat(document.getElementById('f-saved').value) }; }
-  else if (boardId === 'fun') { cardData.f = { artist: document.getElementById('f-artist').value, fstatus: document.getElementById('f-status').value }; }
-
-  if (currentEdit.id) { const idx = data.cards.findIndex(c => c.id === currentEdit.id); cardData.done = data.cards[idx].done; data.cards[idx] = cardData; } else { data.cards.push(cardData); }
-  save(); closeModal(); showView(document.querySelector('nav button.active').id.replace('nav-',''));
+function openEditCard(cardId) {
+  const card = data.cards.find(c => c.id === cardId);
+  if(!card) return;
+  currentEditCard = card;
+  document.getElementById('modal-title').innerText = 'Edit Card';
+  document.getElementById('modal-delete').style.display = 'block';
+  document.getElementById('modal-body').innerHTML = `
+    <input id="f-title" value="${card.t}">
+    <label style="color:var(--muted); font-size:12px;">Move to list:</label>
+    <select id="f-list">
+      ${data.boards.find(b=>b.id===card.b).lists.map(l => `<option value="${l.id}" ${card.l===l.id?'selected':''}>${l.name}</option>`).join('')}
+    </select>
+    <input id="f-label" value="${card.f.label||''}" placeholder="Label">
+    <input id="f-status" value="${card.f.status||''}" placeholder="Status/Grade">
+    <label style="display:flex; align-items:center; gap:10px; margin-top:10px; color:var(--muted);">
+      <input type="checkbox" id="f-done" ${card.done?'checked':''} style="width:auto;"> Mark as Done
+    </label>
+  `;
+  document.getElementById('modal-save').onclick = () => {
+    card.t = document.getElementById('f-title').value;
+    card.l = document.getElementById('f-list').value;
+    card.done = document.getElementById('f-done').checked;
+    card.f.label = document.getElementById('f-label').value;
+    card.f.status = document.getElementById('f-status').value;
+    save(); closeModal(); showBoard(card.b);
+  };
+  document.getElementById('modal-delete').onclick = () => {
+    if(confirm('Delete this card?')) {
+      data.cards = data.cards.filter(c => c.id !== cardId);
+      save(); closeModal(); showBoard(card.b);
+    }
+  };
+  document.getElementById('modal').classList.add('open');
 }
 
+function openAddModal() {
+  // Simple generic add - defaults to Priorities To Do
+  openAddCard('prio', 'l1'); 
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
 function downloadBackup() {
   const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sharman-backup.json'; a.click();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sharkboard-backup.json'; a.click();
 }
 
 // Init
-showView('home');
+showPage('home');
 </script>
 </body>
 </html>
