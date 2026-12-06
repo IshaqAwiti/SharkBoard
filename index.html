@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SharkBoard</title>
+<style>
+  :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --green: #4ade80; --red: #f87171; }
+  body { margin: 0; font-family: -apple-system, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 80px; }
+  header { padding: 20px; background: var(--card); border-bottom: 1px solid #334155; }
+  h1 { margin: 0; font-size: 20px; }
+  .container { padding: 15px; max-width: 600px; margin: 0 auto; }
+  .card { background: var(--card); padding: 15px; border-radius: 12px; margin-bottom: 15px; }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+  .stat { background: var(--card); padding: 15px; border-radius: 12px; text-align: center; }
+  .stat .val { font-size: 22px; font-weight: bold; margin: 5px 0; }
+  .stat .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+  .list-item { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #334155; }
+  .list-item:last-child { border: 0; }
+  .btn { background: var(--accent); color: #000; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; width: 100%; cursor: pointer; }
+  input, select { width: 100%; padding: 10px; margin: 5px 0 15px 0; background: var(--bg); border: 1px solid #334155; color: white; border-radius: 8px; box-sizing: border-box; }
+  nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid #334155; }
+  nav button { background: none; border: none; color: var(--muted); font-size: 10px; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+  nav button.active { color: var(--accent); }
+  nav button span { font-size: 20px; margin-bottom: 2px; }
+</style>
+</head>
+<body>
+
+<header><h1>SharkBoard</h1></header>
+<div id="app" class="container"></div>
+
+<nav>
+  <button onclick="show('home')" id="nav-home" class="active"><span>🏠</span>Home</button>
+  <button onclick="show('money')" id="nav-money"><span>💰</span>Money</button>
+  <button onclick="show('shifts')" id="nav-shifts"><span>💼</span>Shifts</button>
+  <button onclick="show('debts')" id="nav-debts"><span>📉</span>Debts</button>
+  <button onclick="show('fun')" id="nav-fun"><span>🎬</span>Fun</button>
+</nav>
+
+<script>
+// YOUR DATA IS PRE-LOADED HERE
+const SEED = {
+  "settings": { "rate": 142.775, "opening": 0, "name": "Sharman" },
+  "cards": [
+    { "id": "c195", "b": "jobs", "t": "G3 (Spring Valley)", "due": "2026-11-24", "done": true, "f": { "jtype": "Shift", "wage": 15.5, "hours": 8 } },
+    { "id": "c196", "b": "jobs", "t": "G3 (Spring Valley)", "due": "2026-11-27", "done": true, "f": { "jtype": "Shift", "wage": 15.5, "hours": 8 } },
+    { "id": "c1209pj4", "b": "jobs", "t": "Spring Valley", "due": "2026-12-03", "done": true, "f": { "jtype": "Shift", "wage": 15.7, "hours": 8 } },
+    { "id": "c1210ezi", "b": "jobs", "t": "Spring Valley", "due": "2026-11-30", "done": true, "f": { "jtype": "Shift", "wage": 15.5, "hours": 8 } },
+    { "id": "c10", "b": "debts", "t": "Shilla", "done": false, "f": { "amount": 35000, "cur": "KES" } },
+    { "id": "c11", "b": "debts", "t": "Edu", "done": false, "f": { "amount": 45500, "cur": "KES" } },
+    { "id": "c17", "b": "debts", "t": "Sister", "done": false, "f": { "amount": 2095, "cur": "EUR" } },
+    { "id": "c20", "b": "debts", "t": "Klarna (phone)", "due": "2027-01-05", "done": false, "f": { "amount": 306.98, "cur": "EUR" } },
+    { "id": "c12234tv", "b": "fun", "t": "Dopamine Chamber", "done": true, "f": { "type": "Album" } },
+    { "id": "c1224b0o", "b": "fun", "t": "2Baba-Oldest Young Man", "done": true, "f": { "type": "Album" } },
+    { "id": "c1214zqg", "b": "fun", "t": "Mr Robot", "done": false, "f": { "type": "Series", "status": "Watching" } },
+    { "id": "c12354so", "b": "fun", "t": "Silicone Valley", "done": true, "f": { "type": "Movie", "status": "Finished" } }
+  ],
+  "tx": [
+    { "id": "t164", "date": "2026-10-23", "type": "in", "cat": "Wages", "desc": "Helpling job", "amt": 33.02, "cur": "EUR", "status": "Paid" },
+    { "id": "t173", "date": "2026-11-13", "type": "in", "cat": "Wages", "desc": "GLS pay", "amt": 72.82, "cur": "EUR", "status": "Paid" },
+    { "id": "t174", "date": "2026-11-12", "type": "in", "cat": "Other", "desc": "Sister move money", "amt": 450, "cur": "EUR", "status": "Paid" },
+    { "id": "t189", "date": "2026-12-01", "type": "in", "cat": "Wages", "desc": "Helpling job", "amt": 45.6, "cur": "EUR", "status": "Paid" },
+    { "id": "t165", "date": "2026-10-31", "type": "out", "cat": "Debt", "desc": "I&M loan", "amt": 734, "cur": "KES", "status": "Paid" },
+    { "id": "t175", "date": "2026-11-10", "type": "out", "cat": "Debt", "desc": "Klarna cover", "amt": 10.95, "cur": "EUR", "status": "Paid" },
+    { "id": "t180", "date": "2026-12-07", "type": "out", "cat": "Rent", "desc": "Hamm room", "amt": 300, "cur": "EUR", "status": "Planned" }
+  ]
+};
+
+let data = JSON.parse(localStorage.getItem('sharkboard_v2')) || SEED;
+const save = () => localStorage.setItem('sharkboard_v2', JSON.stringify(data));
+const fmt = (n, c) => c === 'KES' ? 'KSh ' + Math.round(n).toLocaleString() : '€' + n.toFixed(2);
+const toEUR = (amt, cur) => cur === 'KES' ? amt / data.settings.rate : amt;
+
+function getBalance() {
+  let bal = data.settings.opening || 0;
+  data.tx.forEach(t => {
+    if (t.status === 'Paid') bal += t.type === 'in' ? toEUR(t.amt, t.cur) : -toEUR(t.amt, t.cur);
+  });
+  return bal;
+}
+
+function show(view) {
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('nav-' + view).classList.add('active');
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+
+  if (view === 'home') {
+    const bal = getBalance();
+    const music = data.cards.filter(c => c.b === 'fun' && c.f.type === 'Album').length;
+    const movies = data.cards.filter(c => c.b === 'fun' && (c.f.type === 'Movie' || c.f.type === 'Series')).length;
+    const shifts = data.cards.filter(c => c.b === 'jobs' && !c.done).length;
+    app.innerHTML = `
+      <div class="stat-grid">
+        <div class="stat"><div class="lbl">Total Balance</div><div class="val" style="color:${bal<0?'var(--red)':'var(--green)'}">${fmt(bal, 'EUR')}</div></div>
+        <div class="stat"><div class="lbl">Entertainment</div><div class="val" style="font-size:16px">${music} Albums<br>${movies} Movies/Series</div></div>
+      </div>
+      <div class="card"><h3>Upcoming Shifts</h3>${shifts === 0 ? '<p style="color:var(--muted)">No upcoming shifts.</p>' : data.cards.filter(c => c.b === 'jobs' && !c.done).map(c => `<div class="list-item"><div><b>${c.t}</b><br><small>${c.due}</small></div><div>${c.f.hours}h</div></div>`).join('')}</div>
+      <div class="card"><h3>Open Debts</h3>${data.cards.filter(c => c.b === 'debts' && !c.done).map(c => `<div class="list-item"><div><b>${c.t}</b></div><div>${fmt(c.f.amount, c.f.cur)}</div></div>`).join('')}</div>
+    `;
+  } 
+  else if (view === 'money') {
+    app.innerHTML = `<div class="card"><h3>Add Transaction</h3>
+      <input id="t-desc" placeholder="Description">
+      <input id="t-amt" type="number" placeholder="Amount">
+      <select id="t-type"><option value="in">Income</option><option value="out">Expense</option></select>
+      <select id="t-cat"><option>Wages</option><option>Food</option><option>Beer</option><option>Rent</option><option>Debt</option><option>Other</option></select>
+      <button class="btn" onclick="addTx()">Add</button>
+    </div>
+    <div class="card"><h3>Recent</h3>${data.tx.slice().reverse().slice(0, 15).map(t => `<div class="list-item"><div><b>${t.desc}</b><br><small>${t.date} · ${t.cat}</small></div><div style="color:${t.type==='in'?'var(--green)':'var(--red)'}">${t.type==='in'?'+':'-'}${fmt(t.amt, t.cur)}</div></div>`).join('')}</div>`;
+  }
+  else if (view === 'shifts') {
+    app.innerHTML = `<div class="card"><h3>All Shifts</h3>${data.cards.filter(c => c.b === 'jobs').map(c => `<div class="list-item"><div><b>${c.t}</b><br><small>${c.due} · ${c.f.hours}h @ €${c.f.wage}</small></div><div>${c.done ? '✅' : '📅'}</div></div>`).join('')}</div>`;
+  }
+  else if (view === 'debts') {
+    app.innerHTML = `<div class="card"><h3>All Debts</h3>${data.cards.filter(c => c.b === 'debts').map(c => `<div class="list-item"><div><b>${c.t}</b><br><small>${c.f.cur}</small></div><div>${fmt(c.f.amount, c.f.cur)}</div></div>`).join('')}</div>`;
+  }
+  else if (view === 'fun') {
+    app.innerHTML = `<div class="card"><h3>Music & Movies</h3>${data.cards.filter(c => c.b === 'fun').map(c => `<div class="list-item"><div><b>${c.t}</b><br><small>${c.f.type || 'Media'}</small></div><div>${c.done ? '✅' : '⏳'}</div></div>`).join('')}</div>`;
+  }
+}
+
+function addTx() {
+  const desc = document.getElementById('t-desc').value;
+  const amt = parseFloat(document.getElementById('t-amt').value);
+  const type = document.getElementById('t-type').value;
+  const cat = document.getElementById('t-cat').value;
+  if (!desc || !amt) return alert('Fill all fields');
+  data.tx.push({ id: 't'+Date.now(), date: new Date().toISOString().split('T')[0], type, cat, desc, amt, cur: 'EUR', status: 'Paid' });
+  save(); show('money');
+}
+
+show('home');
+</script>
+</body>
+</html>
