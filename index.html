@@ -5,29 +5,51 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SharkBoard</title>
 <style>
-  :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --green: #4ade80; --red: #f87171; }
+  :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --green: #4ade80; --red: #f87171; --border: #334155; }
   body { margin: 0; font-family: -apple-system, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 80px; }
-  header { padding: 20px; background: var(--card); border-bottom: 1px solid #334155; }
-  h1 { margin: 0; font-size: 20px; }
+  header { padding: 15px; background: var(--card); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  h1 { margin: 0; font-size: 18px; }
   .container { padding: 15px; max-width: 600px; margin: 0 auto; }
   .card { background: var(--card); padding: 15px; border-radius: 12px; margin-bottom: 15px; }
   .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
   .stat { background: var(--card); padding: 15px; border-radius: 12px; text-align: center; }
   .stat .val { font-size: 22px; font-weight: bold; margin: 5px 0; }
   .stat .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; }
-  .list-item { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #334155; }
+  .list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
   .list-item:last-child { border: 0; }
-  .btn { background: var(--accent); color: #000; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; width: 100%; cursor: pointer; }
-  input, select { width: 100%; padding: 10px; margin: 5px 0 15px 0; background: var(--bg); border: 1px solid #334155; color: white; border-radius: 8px; box-sizing: border-box; }
-  nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid #334155; }
+  .item-left { display: flex; align-items: center; gap: 12px; flex: 1; cursor: pointer; }
+  .item-info b { display: block; font-size: 15px; }
+  .item-info small { color: var(--muted); font-size: 12px; }
+  .btn { background: var(--accent); color: #000; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; }
+  .btn-red { background: var(--red); color: white; }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .icon-btn { background: none; border: none; color: var(--muted); cursor: pointer; padding: 5px; font-size: 18px; }
+  .icon-btn:hover { color: var(--text); }
+  .check-btn { background: none; border: 2px solid var(--muted); color: transparent; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+  .check-btn.done { background: var(--green); border-color: var(--green); color: #000; }
+  input, select, textarea { width: 100%; padding: 10px; margin: 8px 0; background: var(--bg); border: 1px solid var(--border); color: white; border-radius: 8px; box-sizing: border-box; }
+  nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid var(--border); z-index: 10; }
   nav button { background: none; border: none; color: var(--muted); font-size: 10px; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
   nav button.active { color: var(--accent); }
   nav button span { font-size: 20px; margin-bottom: 2px; }
+  
+  /* Modal Styles */
+  .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; z-index: 100; }
+  .modal-overlay.open { display: flex; }
+  .modal-content { background: var(--card); padding: 20px; border-radius: 12px; width: 90%; max-width: 400px; max-height: 90vh; overflow-y: auto; }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+  .modal-header h3 { margin: 0; }
+  .form-group { margin-bottom: 10px; }
+  .form-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
 </style>
 </head>
 <body>
 
-<header><h1>SharkBoard</h1></header>
+<header>
+  <h1 id="header-title">SharkBoard</h1>
+  <button class="btn-ghost" onclick="show('settings')" style="padding: 5px 10px; border-radius: 6px;">⚙️</button>
+</header>
+
 <div id="app" class="container"></div>
 
 <nav>
@@ -38,8 +60,23 @@
   <button onclick="show('fun')" id="nav-fun"><span>🎬</span>Fun</button>
 </nav>
 
+<!-- Generic Modal -->
+<div id="modal" class="modal-overlay">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="modal-title">Add Item</h3>
+      <button class="icon-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-body"></div>
+    <div style="display: flex; gap: 10px; margin-top: 15px;">
+      <button class="btn" id="modal-save" style="flex: 1;">Save</button>
+      <button class="btn btn-red" id="modal-delete" style="display: none;">Delete</button>
+    </div>
+  </div>
+</div>
+
 <script>
-// YOUR DATA IS PRE-LOADED HERE
+// YOUR DATA
 const SEED = {
   "settings": { "rate": 142.775, "opening": 0, "name": "Sharman" },
   "cards": [
@@ -51,10 +88,10 @@ const SEED = {
     { "id": "c11", "b": "debts", "t": "Edu", "done": false, "f": { "amount": 45500, "cur": "KES" } },
     { "id": "c17", "b": "debts", "t": "Sister", "done": false, "f": { "amount": 2095, "cur": "EUR" } },
     { "id": "c20", "b": "debts", "t": "Klarna (phone)", "due": "2027-01-05", "done": false, "f": { "amount": 306.98, "cur": "EUR" } },
-    { "id": "c12234tv", "b": "fun", "t": "Dopamine Chamber", "done": true, "f": { "type": "Album" } },
-    { "id": "c1224b0o", "b": "fun", "t": "2Baba-Oldest Young Man", "done": true, "f": { "type": "Album" } },
-    { "id": "c1214zqg", "b": "fun", "t": "Mr Robot", "done": false, "f": { "type": "Series", "status": "Watching" } },
-    { "id": "c12354so", "b": "fun", "t": "Silicone Valley", "done": true, "f": { "type": "Movie", "status": "Finished" } }
+    { "id": "c12234tv", "b": "fun", "l": "fun_3", "t": "Dopamine Chamber", "done": true, "f": { "ftype": "Album" } },
+    { "id": "c1224b0o", "b": "fun", "l": "fun_3", "t": "2Baba-Oldest Young Man", "done": true, "f": { "ftype": "Album" } },
+    { "id": "c1214zqg", "b": "fun", "l": "fun_4", "t": "Mr Robot", "done": false, "f": { "ftype": "Series", "fstatus": "Watching" } },
+    { "id": "c12354so", "b": "fun", "l": "fun_4", "t": "Silicone Valley", "done": true, "f": { "ftype": "Movie", "fstatus": "Finished" } }
   ],
   "tx": [
     { "id": "t164", "date": "2026-10-23", "type": "in", "cat": "Wages", "desc": "Helpling job", "amt": 33.02, "cur": "EUR", "status": "Paid" },
@@ -71,66 +108,221 @@ let data = JSON.parse(localStorage.getItem('sharkboard_v2')) || SEED;
 const save = () => localStorage.setItem('sharkboard_v2', JSON.stringify(data));
 const fmt = (n, c) => c === 'KES' ? 'KSh ' + Math.round(n).toLocaleString() : '€' + n.toFixed(2);
 const toEUR = (amt, cur) => cur === 'KES' ? amt / data.settings.rate : amt;
+let currentEditId = null;
+let currentEditType = null;
 
 function getBalance() {
   let bal = data.settings.opening || 0;
-  data.tx.forEach(t => {
-    if (t.status === 'Paid') bal += t.type === 'in' ? toEUR(t.amt, t.cur) : -toEUR(t.amt, t.cur);
-  });
+  data.tx.forEach(t => { if (t.status === 'Paid') bal += t.type === 'in' ? toEUR(t.amt, t.cur) : -toEUR(t.amt, t.cur); });
   return bal;
 }
 
 function show(view) {
   document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-  document.getElementById('nav-' + view).classList.add('active');
+  const navBtn = document.getElementById('nav-' + view);
+  if(navBtn) navBtn.classList.add('active');
+  document.getElementById('header-title').innerText = view.charAt(0).toUpperCase() + view.slice(1);
+  
   const app = document.getElementById('app');
   app.innerHTML = '';
 
-  if (view === 'home') {
-    const bal = getBalance();
-    const music = data.cards.filter(c => c.b === 'fun' && c.f.type === 'Album').length;
-    const movies = data.cards.filter(c => c.b === 'fun' && (c.f.type === 'Movie' || c.f.type === 'Series')).length;
-    const shifts = data.cards.filter(c => c.b === 'jobs' && !c.done).length;
-    app.innerHTML = `
-      <div class="stat-grid">
-        <div class="stat"><div class="lbl">Total Balance</div><div class="val" style="color:${bal<0?'var(--red)':'var(--green)'}">${fmt(bal, 'EUR')}</div></div>
-        <div class="stat"><div class="lbl">Entertainment</div><div class="val" style="font-size:16px">${music} Albums<br>${movies} Movies/Series</div></div>
-      </div>
-      <div class="card"><h3>Upcoming Shifts</h3>${shifts === 0 ? '<p style="color:var(--muted)">No upcoming shifts.</p>' : data.cards.filter(c => c.b === 'jobs' && !c.done).map(c => `<div class="list-item"><div><b>${c.t}</b><br><small>${c.due}</small></div><div>${c.f.hours}h</div></div>`).join('')}</div>
-      <div class="card"><h3>Open Debts</h3>${data.cards.filter(c => c.b === 'debts' && !c.done).map(c => `<div class="list-item"><div><b>${c.t}</b></div><div>${fmt(c.f.amount, c.f.cur)}</div></div>`).join('')}</div>
-    `;
-  } 
-  else if (view === 'money') {
-    app.innerHTML = `<div class="card"><h3>Add Transaction</h3>
-      <input id="t-desc" placeholder="Description">
-      <input id="t-amt" type="number" placeholder="Amount">
-      <select id="t-type"><option value="in">Income</option><option value="out">Expense</option></select>
-      <select id="t-cat"><option>Wages</option><option>Food</option><option>Beer</option><option>Rent</option><option>Debt</option><option>Other</option></select>
-      <button class="btn" onclick="addTx()">Add</button>
+  if (view === 'home') renderHome(app);
+  else if (view === 'money') renderMoney(app);
+  else if (view === 'shifts') renderList(app, 'jobs', 'Shifts', '💼');
+  else if (view === 'debts') renderList(app, 'debts', 'Debts', '📉');
+  else if (view === 'fun') renderList(app, 'fun', 'Entertainment', '🎬');
+  else if (view === 'settings') renderSettings(app);
+}
+
+function renderHome(app) {
+  const bal = getBalance();
+  const music = data.cards.filter(c => c.b === 'fun' && c.l === 'fun_3').length;
+  const movies = data.cards.filter(c => c.b === 'fun' && c.l === 'fun_4').length;
+  const shifts = data.cards.filter(c => c.b === 'jobs' && !c.done).length;
+  
+  app.innerHTML = `
+    <div class="stat-grid">
+      <div class="stat"><div class="lbl">Total Balance</div><div class="val" style="color:${bal<0?'var(--red)':'var(--green)'}">${fmt(bal, 'EUR')}</div></div>
+      <div class="stat"><div class="lbl">Entertainment</div><div class="val" style="font-size:16px">${music} Albums<br>${movies} Movies/Series</div></div>
     </div>
-    <div class="card"><h3>Recent</h3>${data.tx.slice().reverse().slice(0, 15).map(t => `<div class="list-item"><div><b>${t.desc}</b><br><small>${t.date} · ${t.cat}</small></div><div style="color:${t.type==='in'?'var(--green)':'var(--red)'}">${t.type==='in'?'+':'-'}${fmt(t.amt, t.cur)}</div></div>`).join('')}</div>`;
-  }
-  else if (view === 'shifts') {
-    app.innerHTML = `<div class="card"><h3>All Shifts</h3>${data.cards.filter(c => c.b === 'jobs').map(c => `<div class="list-item"><div><b>${c.t}</b><br><small>${c.due} · ${c.f.hours}h @ €${c.f.wage}</small></div><div>${c.done ? '✅' : '📅'}</div></div>`).join('')}</div>`;
-  }
-  else if (view === 'debts') {
-    app.innerHTML = `<div class="card"><h3>All Debts</h3>${data.cards.filter(c => c.b === 'debts').map(c => `<div class="list-item"><div><b>${c.t}</b><br><small>${c.f.cur}</small></div><div>${fmt(c.f.amount, c.f.cur)}</div></div>`).join('')}</div>`;
-  }
-  else if (view === 'fun') {
-    app.innerHTML = `<div class="card"><h3>Music & Movies</h3>${data.cards.filter(c => c.b === 'fun').map(c => `<div class="list-item"><div><b>${c.t}</b><br><small>${c.f.type || 'Media'}</small></div><div>${c.done ? '✅' : '⏳'}</div></div>`).join('')}</div>`;
-  }
+    <div class="card">
+      <h3 style="margin-top:0">Upcoming Shifts (${shifts})</h3>
+      ${shifts === 0 ? '<p style="color:var(--muted)">No upcoming shifts.</p>' : data.cards.filter(c => c.b === 'jobs' && !c.done).map(c => `
+        <div class="list-item">
+          <div class="item-info"><b>${c.t}</b><small>${c.due || 'No date'} · ${c.f.hours}h</small></div>
+        </div>`).join('')}
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Open Debts</h3>
+      ${data.cards.filter(c => c.b === 'debts' && !c.done).map(c => `
+        <div class="list-item">
+          <div class="item-info"><b>${c.t}</b><small>${c.f.cur}</small></div>
+          <div style="font-weight:bold; color:var(--red)">${fmt(c.f.amount, c.f.cur)}</div>
+        </div>`).join('')}
+    </div>
+  `;
 }
 
-function addTx() {
-  const desc = document.getElementById('t-desc').value;
-  const amt = parseFloat(document.getElementById('t-amt').value);
-  const type = document.getElementById('t-type').value;
-  const cat = document.getElementById('t-cat').value;
-  if (!desc || !amt) return alert('Fill all fields');
-  data.tx.push({ id: 't'+Date.now(), date: new Date().toISOString().split('T')[0], type, cat, desc, amt, cur: 'EUR', status: 'Paid' });
-  save(); show('money');
+function renderMoney(app) {
+  app.innerHTML = `
+    <button class="btn" onclick="openTxForm()" style="width:100%; margin-bottom:15px;">+ Add Transaction</button>
+    <div class="card"><h3 style="margin-top:0">Recent Transactions</h3>
+    ${data.tx.slice().reverse().slice(0, 20).map(t => `
+      <div class="list-item">
+        <div class="item-info" onclick="openTxForm('${t.id}')"><b>${t.desc}</b><small>${t.date} · ${t.cat}</small></div>
+        <div style="color:${t.type==='in'?'var(--green)':'var(--red)'}; font-weight:bold">${t.type==='in'?'+':'-'}${fmt(t.amt, t.cur)}</div>
+      </div>`).join('')}
+    </div>`;
 }
 
+function renderList(app, board, title, icon) {
+  const items = data.cards.filter(c => c.b === board);
+  app.innerHTML = `
+    <button class="btn" onclick="openCardForm('${board}')" style="width:100%; margin-bottom:15px;">+ Add ${title.slice(0,-1)}</button>
+    <div class="card"><h3 style="margin-top:0">${title} (${items.length})</h3>
+    ${items.length === 0 ? '<p style="color:var(--muted)">No items yet.</p>' : items.map(c => {
+      let sub = '';
+      if(board === 'jobs') sub = `${c.due || ''} · ${c.f.hours}h @ €${c.f.wage}`;
+      if(board === 'debts') sub = `${c.f.cur} · ${fmt(c.f.amount, c.f.cur)}`;
+      if(board === 'fun') sub = `${c.f.ftype || ''} ${c.f.fstatus ? '· '+c.f.fstatus : ''}`;
+      
+      return `<div class="list-item">
+        <button class="check-btn ${c.done?'done':''}" onclick="toggleDone('${c.id}')">${c.done?'✓':''}</button>
+        <div class="item-info" onclick="openCardForm('${board}', '${c.id}')" style="flex:1; margin-left:10px;">
+          <b style="${c.done?'text-decoration:line-through; color:var(--muted)':''}">${c.t}</b>
+          <small>${sub}</small>
+        </div>
+      </div>`;
+    }).join('')}
+    </div>`;
+}
+
+function renderSettings(app) {
+  app.innerHTML = `
+    <div class="card">
+      <h3>Data Management</h3>
+      <p style="color:var(--muted)">Your data is saved automatically in this browser.</p>
+      <button class="btn" onclick="downloadBackup()" style="width:100%; margin-bottom:10px;">Download Backup (JSON)</button>
+      <button class="btn btn-red" onclick="if(confirm('Reset all data to default?')){localStorage.removeItem('sharkboard_v2');location.reload()}" style="width:100%;">Reset App Data</button>
+    </div>
+  `;
+}
+
+// --- INTERACTIVITY ---
+
+function toggleDone(id) {
+  const card = data.cards.find(c => c.id === id);
+  if (card) { card.done = !card.done; save(); show(getCurrentView()); }
+}
+
+function getCurrentView() {
+  const active = document.querySelector('nav button.active');
+  return active ? active.id.replace('nav-', '') : 'home';
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+function openTxForm(id) {
+  currentEditType = 'tx'; currentEditId = id || null;
+  const tx = id ? data.tx.find(t => t.id === id) : { desc:'', amt:'', type:'out', cat:'Food', date: new Date().toISOString().split('T')[0], cur:'EUR', status:'Paid' };
+  
+  document.getElementById('modal-title').innerText = id ? 'Edit Transaction' : 'Add Transaction';
+  document.getElementById('modal-delete').style.display = id ? 'block' : 'none';
+  document.getElementById('modal-delete').onclick = () => { data.tx = data.tx.filter(t => t.id !== id); save(); closeModal(); show('money'); };
+  
+  document.getElementById('modal-body').innerHTML = `
+    <div class="form-group"><label>Description</label><input id="f-desc" value="${tx.desc}"></div>
+    <div class="form-group"><label>Amount</label><input id="f-amt" type="number" step="0.01" value="${tx.amt}"></div>
+    <div class="form-group"><label>Type</label><select id="f-type"><option value="in" ${tx.type==='in'?'selected':''}>Income</option><option value="out" ${tx.type==='out'?'selected':''}>Expense</option></select></div>
+    <div class="form-group"><label>Category</label><input id="f-cat" value="${tx.cat}"></div>
+    <div class="form-group"><label>Date</label><input id="f-date" type="date" value="${tx.date}"></div>
+    <div class="form-group"><label>Status</label><select id="f-status"><option ${tx.status==='Paid'?'selected':''}>Paid</option><option ${tx.status==='Planned'?'selected':''}>Planned</option></select></div>
+  `;
+  document.getElementById('modal-save').onclick = saveTx;
+  document.getElementById('modal').classList.add('open');
+}
+
+function saveTx() {
+  const desc = document.getElementById('f-desc').value;
+  const amt = parseFloat(document.getElementById('f-amt').value);
+  if (!desc || !amt) return alert('Fill description and amount');
+  
+  const newTx = {
+    id: currentEditId || 't'+Date.now(),
+    desc, amt,
+    type: document.getElementById('f-type').value,
+    cat: document.getElementById('f-cat').value,
+    date: document.getElementById('f-date').value,
+    cur: 'EUR',
+    status: document.getElementById('f-status').value
+  };
+  
+  if (currentEditId) {
+    const idx = data.tx.findIndex(t => t.id === currentEditId);
+    data.tx[idx] = newTx;
+  } else { data.tx.push(newTx); }
+  save(); closeModal(); show('money');
+}
+
+function openCardForm(board, id) {
+  currentEditType = 'card'; currentEditId = id || null;
+  const card = id ? data.cards.find(c => c.id === id) : { t:'', b:board, done:false, f:{}, due:'' };
+  if(board === 'jobs' && !card.f.jtype) card.f = { jtype:'Shift', wage:15, hours:8 };
+  if(board === 'debts' && !card.f.amount) card.f = { amount:0, cur:'EUR' };
+  if(board === 'fun' && !card.f.ftype) { card.f = { ftype:'Movie', fstatus:'Want to watch' }; card.l = 'fun_4'; }
+
+  document.getElementById('modal-title').innerText = id ? 'Edit Item' : 'Add Item';
+  document.getElementById('modal-delete').style.display = id ? 'block' : 'none';
+  document.getElementById('modal-delete').onclick = () => { data.cards = data.cards.filter(c => c.id !== id); save(); closeModal(); show(getCurrentView()); };
+  
+  let html = `<div class="form-group"><label>Title/Name</label><input id="f-t" value="${card.t}"></div>`;
+  
+  if (board === 'jobs') {
+    html += `<div class="form-group"><label>Date</label><input id="f-due" type="date" value="${card.due||''}"></div>
+             <div class="form-group"><label>Hours</label><input id="f-hours" type="number" step="0.5" value="${card.f.hours||0}"></div>
+             <div class="form-group"><label>Wage (€)</label><input id="f-wage" type="number" step="0.1" value="${card.f.wage||0}"></div>`;
+  } else if (board === 'debts') {
+    html += `<div class="form-group"><label>Amount</label><input id="f-amt" type="number" step="0.01" value="${card.f.amount||0}"></div>
+             <div class="form-group"><label>Currency</label><select id="f-cur"><option ${card.f.cur==='EUR'?'selected':''}>EUR</option><option ${card.f.cur==='KES'?'selected':''}>KES</option></select></div>`;
+  } else if (board === 'fun') {
+    html += `<div class="form-group"><label>Type</label><select id="f-ftype"><option ${card.f.ftype==='Movie'?'selected':''}>Movie</option><option ${card.f.ftype==='Series'?'selected':''}>Series</option><option ${card.f.ftype==='Album'?'selected':''}>Album</option></select></div>
+             <div class="form-group"><label>Status</label><select id="f-fstatus"><option ${card.f.fstatus==='Want to watch'?'selected':''}>Want to watch</option><option ${card.f.fstatus==='Watching'?'selected':''}>Watching</option><option ${card.f.fstatus==='Finished'?'selected':''}>Finished</option></select></div>`;
+  }
+  
+  document.getElementById('modal-body').innerHTML = html;
+  document.getElementById('modal-save').onclick = () => saveCard(board);
+  document.getElementById('modal').classList.add('open');
+}
+
+function saveCard(board) {
+  const t = document.getElementById('f-t').value;
+  if (!t) return alert('Title is required');
+  
+  const cardData = { id: currentEditId || 'c'+Date.now(), b: board, t, done: false };
+  if (board === 'jobs') {
+    cardData.due = document.getElementById('f-due').value;
+    cardData.f = { jtype:'Shift', hours: parseFloat(document.getElementById('f-hours').value), wage: parseFloat(document.getElementById('f-wage').value) };
+  } else if (board === 'debts') {
+    cardData.f = { amount: parseFloat(document.getElementById('f-amt').value), cur: document.getElementById('f-cur').value };
+  } else if (board === 'fun') {
+    cardData.l = document.getElementById('f-ftype').value === 'Album' ? 'fun_3' : 'fun_4';
+    cardData.f = { ftype: document.getElementById('f-ftype').value, fstatus: document.getElementById('f-fstatus').value };
+  }
+
+  if (currentEditId) {
+    const idx = data.cards.findIndex(c => c.id === currentEditId);
+    cardData.done = data.cards[idx].done; // preserve done status
+    data.cards[idx] = cardData;
+  } else { data.cards.push(cardData); }
+  save(); closeModal(); show(getCurrentView());
+}
+
+function downloadBackup() {
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sharman-backup.json'; a.click();
+}
+
+// Init
 show('home');
 </script>
 </body>
