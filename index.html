@@ -401,7 +401,30 @@ let saveT;
 function save(){ clearTimeout(saveT); saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},120); }
 function load(){ try{const r=localStorage.getItem(KEY); if(r)S=JSON.parse(r)}catch(e){} if(!S)S=JSON.parse(JSON.stringify(SEED)); }
 
-function cash(){ let c=+S.settings.opening||0; for(const t of S.tx){ if(t.status==='Paid')continue; const e=toEUR(t.amt,t.cur); c+=t.type==='in'?e:-e; } return c; }
+// FIXED BALANCE CALCULATION
+function cash(){ 
+  let c=+S.settings.opening||0; 
+  for(const t of S.tx){ 
+    if(t.status!=='Paid' && t.status!=='Received') continue; // ONLY count paid
+    const e=toEUR(t.amt,t.cur); 
+    c+=t.type==='in'?e:-e; 
+  } 
+  return c; 
+}
+
+// NEW: ACCOUNT BREAKDOWN
+function getAccountBalances() {
+  const accs = {};
+  for(const t of S.tx) {
+    if(t.status !== 'Paid' && t.status !== 'Received') continue;
+    const e = toEUR(t.amt, t.cur);
+    const method = t.method && t.method.trim() !== '' ? t.method.trim() : 'Unassigned';
+    if(!accs[method]) accs[method] = 0;
+    accs[method] += t.type === 'in' ? e : -e;
+  }
+  return accs;
+}
+
 function debtTotals(){ let eurLeft=0,open=0; for(const c of cardsOf('debts')){ const l=debtLeft(c); eurLeft+=toEUR(l,c.f.cur); if(l>0)open++; } return {eurLeft,open}; }
 function monthKey(off=0){ const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()+off); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
 function monthTx(off){ const k=monthKey(off); return S.tx.filter(t=>t.date.startsWith(k)); }
@@ -467,6 +490,7 @@ function renderMoney(app){
   const sortedTx = S.tx.slice().sort((a,b)=>b.date.localeCompare(a.date));
   const paidTx = sortedTx.filter(t => t.status !== 'Planned');
   const plannedTx = sortedTx.filter(t => t.status === 'Planned');
+  const accs = getAccountBalances();
   
   app.innerHTML=`
     <div class="grid">
@@ -474,6 +498,14 @@ function renderMoney(app){
       <div class="tile"><div class="k">Spent</div><div class="v">${eur(T.out)}</div><div class="s">This month</div></div>
       <div class="tile"><div class="k">Left this month</div><div class="v ${T.inn-T.out<0?'bad':'good'}">${eur(T.inn-T.out)}</div><div class="s">Income minus expenses</div></div>
       <div class="tile"><div class="k">Total Balance</div><div class="v ${bal<0?'bad':'good'}">${eur(bal)}</div><div class="s">All-time carried forward</div></div>
+    </div>
+    <div class="sec"><h2>Where your money is</h2>
+    ${Object.keys(accs).length ? Object.entries(accs).map(([name, bal]) => `
+      <div class="row-item">
+        <div class="grow"><b>${esc(name)}</b></div>
+        <span style="font-weight:700;color:${bal<0?'var(--bad)':'var(--good)'}">${eur(bal)}</span>
+      </div>
+    `).join('') : '<div class="empty">No paid transactions yet.</div>'}
     </div>
     <div class="sec"><h2>Recent Transactions <button class="btn sm p" onclick="openTxModal()">Add</button></h2>
     ${paidTx.length?paidTx.map(t=>`<div class="row-item" onclick="openTxModal('${t.id}')"><div class="grow"><b>${esc(t.desc||t.cat)}</b><small>${esc(t.cat)} · ${fmtDate(t.date)}</small></div><span style="font-weight:700;color:${t.type==='in'?'var(--good)':'var(--bad)'}">${t.type==='in'?'+':'-'}${money(t.amt,t.cur)}</span></div>`).join(''):'<div class="empty">No paid entries.</div>'}</div>
